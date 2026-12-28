@@ -1,5 +1,6 @@
 export const adminSections = [
   { to: '/admin/hours', label: 'Godziny pracy', icon: 'clock' },
+  { to: '/admin/payments', label: 'Opłaty', icon: 'coin' },
   { to: '/admin/profile', label: 'Profil', icon: 'user' },
   { to: '/admin/technologies', label: 'Technologie', icon: 'code' },
   { to: '/admin/hobbies', label: 'Zainteresowania', icon: 'heart' },

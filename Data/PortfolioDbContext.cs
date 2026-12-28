@@ -22,11 +22,15 @@ public class PortfolioDbContext : DbContext
     public DbSet<PortfolioGameScoreEntity> GameScores => Set<PortfolioGameScoreEntity>();
     public DbSet<HoursDocument> HoursDocuments => Set<HoursDocument>();
     public DbSet<HoursBackup> HoursBackups => Set<HoursBackup>();
+    public DbSet<PaymentsDocument> PaymentsDocuments => Set<PaymentsDocument>();
+    public DbSet<PaymentsBackup> PaymentsBackups => Set<PaymentsBackup>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfiguration(new HoursDocumentConfiguration());
         modelBuilder.ApplyConfiguration(new HoursBackupConfiguration());
+        modelBuilder.ApplyConfiguration(new PaymentsDocumentConfiguration());
+        modelBuilder.ApplyConfiguration(new PaymentsBackupConfiguration());
 
         var profile = modelBuilder.Entity<PortfolioProfileEntity>();
         profile.ToTable("PortfolioProfiles");

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { cultureCookieValue, resolveLang } from '../app/utils/lang';
 import { messages } from '../app/utils/messages';
 import { localPath } from '../app/utils/paths';
+import { applyNorm, copyMonth, parseAmount, savingsBalances, totals } from '../app/payments/calculator';
+import type { PaymentItem, PaymentMonth } from '../app/payments/types';
 import { period } from '../app/utils/period';
 import { parseRows, rowsProblem, serializeRows } from '../app/utils/rows';
 import { groupTechnologies } from '../app/utils/technologies';
@@ -64,6 +66,75 @@ describe('admin rows', () => {
   it('formats the period', () => {
     expect(period('2024-02-01T00:00:00', null)).toBe('lut 2024 – obecnie');
     expect(period('2022-11-01', '2023-09-30')).toBe('lis 2022 – wrz 2023');
+  });
+});
+
+describe('payments', () => {
+  const item = (name: string, changes: Partial<PaymentItem> = {}): PaymentItem => ({
+    name,
+    amount: 0,
+    percent: null,
+    account: '',
+    outsideBudget: false,
+    status: 'Open',
+    ...changes,
+  });
+
+  const month: PaymentMonth = {
+    year: 2026,
+    month: 3,
+    incomes: [
+      { name: 'A', amount: 2000, hours: null, rate: null, taxed: false, fromHours: false },
+      { name: 'B', amount: 0, hours: 100, rate: 50, taxed: true, fromHours: false },
+    ],
+    fixed: [item('rent', { amount: 1500, status: 'Paid' }), item('lease', { amount: 300, status: 'Company', account: 'Firma' })],
+    variable: [
+      item('tax', { percent: 12, account: 'Firma' }),
+      item('vat', { percent: 23, outsideBudget: true }),
+      item('jar', { amount: 400, account: 'Oszczędnościowe' }),
+      item('empty'),
+    ],
+    savings: null,
+    norm: 0,
+  };
+
+  it('counts the month like the spreadsheet did', () => {
+    const result = totals(month);
+
+    expect([result.income, result.base, result.costs, result.remaining]).toEqual([7000, 5000, 2800, 4200]);
+    expect([result.total, result.open, result.done, result.count]).toEqual([3950, 2150, 2, 5]);
+    expect(result.accounts).toEqual([
+      { name: 'Firma', amount: 900 },
+      { name: 'Oszczędnościowe', amount: 400 },
+    ]);
+  });
+
+  it('chains the savings balance and lets a month override it', () => {
+    const later = { ...copyMonth(month, 2026, 4) };
+    const fixed = { ...copyMonth(month, 2026, 5), savings: 50 };
+    const balances = savingsBalances([fixed, later, month]);
+
+    expect([...balances.values()]).toEqual([400, 800, 50]);
+    expect(later.fixed.map((entry) => entry.status)).toEqual(['Open', 'Open']);
+    expect(month.fixed[0]!.status).toBe('Paid');
+  });
+
+  it('takes hours from the monthly norm only where asked', () => {
+    const draft = copyMonth(month, 2026, 4);
+    draft.incomes[1]!.fromHours = true;
+
+    applyNorm(draft, 168);
+
+    expect(draft.incomes.map((income) => [income.hours, income.amount])).toEqual([
+      [null, 2000],
+      [168, 8400],
+    ]);
+    expect(totals(draft).base).toBe(8400);
+  });
+
+  it('reads amounts typed the Polish way', () => {
+    expect(['1 234,56', '1.234,5', '99.9', '', '12 zł'].map(parseAmount)).toEqual([1234.56, 1234.5, 99.9, 0, 12]);
+    expect(['abc', '-5', '1,2,3'].map(parseAmount)).toEqual([null, null, null]);
   });
 });
 
