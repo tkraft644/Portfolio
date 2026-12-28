@@ -110,6 +110,24 @@ public sealed class PaymentsApiTests : IDisposable
         Assert.Equal(months[1].GetProperty("norm").GetDecimal(), future[1].GetProperty("hours").GetDecimal());
     }
 
+    [Fact]
+    public async Task Import_LeavesPlannedTransfersOfTheCurrentBalanceUnconfirmed()
+    {
+        using var client = await _admin.SignInAsync();
+        Dictionary<string, string> Cells(string balance) => new()
+        {
+            ["E2"] = "Koszty stałe", ["H2"] = "Koszty zmienne", ["H3"] = "Skarbonka", ["I3"] = "100",
+            ["K8"] = "Oszczędnościowe", ["K9"] = "=I3|100",
+            ["K14"] = "Konto oszczędnościowe", ["L15"] = balance,
+        };
+
+        using var response = await ImportAsync(client, Workbook(("Marzec 2000", Cells("500")), ("Marzec 2099", Cells("='Marzec 2000'!L15+K9|600"))));
+        var months = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("months");
+
+        Assert.Equal(500m, months[0].GetProperty("savingsStart").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, months[1].GetProperty("savingsStart").ValueKind);
+    }
+
     [Theory]
     [InlineData("""{"revision":0,"month":{"fixed":[null]}}""")]
     [InlineData("""{"revision":0,"month":{"fixed":[{"name":"x","amount":-1}]}}""")]
@@ -170,8 +188,8 @@ public sealed class PaymentsApiTests : IDisposable
         Assert.True(february.GetProperty("variable")[1].GetProperty("outsideBudget").GetBoolean());
         Assert.False(february.GetProperty("variable")[0].GetProperty("outsideBudget").GetBoolean());
         Assert.True(february.GetProperty("variable")[3].GetProperty("outsideBudget").GetBoolean());
-        Assert.Equal(900m, february.GetProperty("savings").GetDecimal());
-        Assert.Equal(JsonValueKind.Null, view.GetProperty("months")[1].GetProperty("savings").ValueKind);
+        Assert.Equal(900m, february.GetProperty("savingsStart").GetDecimal());
+        Assert.Equal(1000m, view.GetProperty("months")[1].GetProperty("savingsStart").GetDecimal());
     }
 
     [Fact]

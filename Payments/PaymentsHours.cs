@@ -13,7 +13,10 @@ public static class PaymentsHours
             foreach (var income in month.Incomes.Where(income => income.FromHours && income.Rate is not null))
             {
                 income.Hours = month.Norm;
-                income.Amount = Math.Round(month.Norm * income.Rate!.Value, 2);
+                if (!income.Manual)
+                {
+                    income.Amount = Math.Round(month.Norm * income.Rate!.Value, 2);
+                }
             }
         }
     }

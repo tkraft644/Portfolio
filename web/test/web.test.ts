@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cultureCookieValue, resolveLang } from '../app/utils/lang';
 import { messages } from '../app/utils/messages';
 import { localPath } from '../app/utils/paths';
-import { applyNorm, copyMonth, parseAmount, savingsBalances, totals } from '../app/payments/calculator';
+import { applyNorm, copyMonth, incomeAmount, monthSavings, parseAmount, savingsBalances, totals } from '../app/payments/calculator';
 import type { PaymentItem, PaymentMonth } from '../app/payments/types';
 import { period } from '../app/utils/period';
 import { parseRows, rowsProblem, serializeRows } from '../app/utils/rows';
@@ -84,8 +84,8 @@ describe('payments', () => {
     year: 2026,
     month: 3,
     incomes: [
-      { name: 'A', amount: 2000, hours: null, rate: null, taxed: false, fromHours: false },
-      { name: 'B', amount: 0, hours: 100, rate: 50, taxed: true, fromHours: false },
+      { name: 'A', amount: 2000, hours: null, rate: null, taxed: false, fromHours: false, manual: false },
+      { name: 'B', amount: 0, hours: 100, rate: 50, taxed: true, fromHours: false, manual: false },
     ],
     fixed: [item('rent', { amount: 1500, status: 'Paid' }), item('lease', { amount: 300, status: 'Company', account: 'Firma' })],
     variable: [
@@ -94,7 +94,7 @@ describe('payments', () => {
       item('jar', { amount: 400, account: 'Oszczędnościowe' }),
       item('empty'),
     ],
-    savings: null,
+    savingsStart: null,
     norm: 0,
   };
 
@@ -109,14 +109,48 @@ describe('payments', () => {
     ]);
   });
 
-  it('chains the savings balance and lets a month override it', () => {
-    const later = { ...copyMonth(month, 2026, 4) };
-    const fixed = { ...copyMonth(month, 2026, 5), savings: 50 };
-    const balances = savingsBalances([fixed, later, month]);
+  it('says how much can go from the company account to the private one', () => {
+    const invoiced: PaymentMonth = {
+      ...month,
+      fixed: [...month.fixed, item('phone', { amount: 100, status: 'Company' })],
+      variable: [
+        item('tax', { percent: 12, account: 'Firmowe', status: 'Paid' }),
+        item('vat', { percent: 23, outsideBudget: true, account: 'Firmowe' }),
+        item('jar', { amount: 400, account: 'Oszczędnościowe' }),
+      ],
+    };
 
-    expect([...balances.values()]).toEqual([400, 800, 50]);
-    expect(later.fixed.map((entry) => entry.status)).toEqual(['Open', 'Open']);
+    const { company } = totals(invoiced);
+
+    expect([company.incoming, company.vat, company.keep, company.toPrivate]).toEqual([6150, 1150, 2150, 4000]);
+    expect(company.items.map((entry) => entry.name)).toEqual(['lease', 'phone', 'tax', 'vat']);
+  });
+
+  it('adds confirmed transfers to the savings balance and remembers a typed one', () => {
+    const jar = (status: PaymentItem['status']) => item('jar', { amount: 400, account: 'Oszczędnościowe', status });
+    const at = (number: number, status: PaymentItem['status'], savingsStart: number | null = null): PaymentMonth => ({
+      ...copyMonth(month, 2026, number),
+      variable: [jar(status)],
+      savingsStart,
+    });
+
+    const balances = savingsBalances([at(5, 'Open'), at(3, 'Paid', 1000), at(4, 'Open'), at(6, 'Paid', 50), at(7, 'Paid')]);
+
+    expect([...balances.values()]).toEqual([1400, 1400, 1400, 450, 850]);
+    expect(monthSavings(at(3, 'Paid'))).toEqual({ done: 400, waiting: 0 });
+    expect(monthSavings(at(3, 'Company'))).toEqual({ done: 0, waiting: 400 });
+    expect(copyMonth(month, 2026, 4).fixed.map((entry) => entry.status)).toEqual(['Open', 'Open']);
     expect(month.fixed[0]!.status).toBe('Paid');
+  });
+
+  it('keeps an amount typed by hand until the next month', () => {
+    const draft = copyMonth(month, 2026, 4);
+    Object.assign(draft.incomes[1]!, { fromHours: true, manual: true, amount: 6000 });
+
+    applyNorm(draft, 168);
+
+    expect([draft.incomes[1]!.hours, incomeAmount(draft.incomes[1]!), totals(draft).base]).toEqual([168, 6000, 6000]);
+    expect(copyMonth(draft, 2026, 5).incomes[1]!.manual).toBe(false);
   });
 
   it('takes hours from the monthly norm only where asked', () => {

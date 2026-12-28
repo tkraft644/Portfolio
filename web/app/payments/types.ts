@@ -9,6 +9,7 @@ export interface Income {
   rate: number | null;
   taxed: boolean;
   fromHours: boolean;
+  manual: boolean;
 }
 
 export interface PaymentItem {
@@ -26,7 +27,7 @@ export interface PaymentMonth {
   incomes: Income[];
   fixed: PaymentItem[];
   variable: PaymentItem[];
-  savings: number | null;
+  savingsStart: number | null;
   norm: number;
 }
 

@@ -17,6 +17,7 @@ const draft = reactive({
   rate: text(source?.rate),
   taxed: source?.taxed ?? false,
   fromHours: source?.fromHours ?? false,
+  manual: source?.manual ?? false,
 });
 const problem = ref('');
 
@@ -38,13 +39,15 @@ function submit() {
     return;
   }
 
+  const manual = draft.hourly && draft.manual;
   emit('save', {
     name: draft.name.trim(),
-    amount: draft.hourly ? Math.round(hours! * rate! * 100) / 100 : amount!,
+    amount: manual ? source!.amount : draft.hourly ? Math.round(hours! * rate! * 100) / 100 : amount!,
     hours: draft.hourly ? hours : null,
     rate: draft.hourly ? rate : null,
     taxed: draft.taxed,
     fromHours: linked.value,
+    manual,
   });
 }
 </script>
@@ -74,7 +77,11 @@ function submit() {
         </template>
         <label class="form-label" for="income-rate">Stawka za godzinę</label>
         <input id="income-rate" v-model="draft.rate" class="form-control" inputmode="decimal" autocomplete="off" />
-        <span class="pay-muted">Razem {{ preview }}</span>
+        <span class="pay-muted">Z wyliczenia: {{ preview }}</span>
+        <label v-if="source?.manual" class="pay-check-line">
+          <input v-model="draft.manual" type="checkbox" class="form-check-input" />
+          Zostaw kwotę wpisaną ręcznie ({{ money(source.amount) }})
+        </label>
       </template>
       <template v-else>
         <label class="form-label" for="income-amount">Kwota</label>

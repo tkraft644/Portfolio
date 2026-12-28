@@ -9,6 +9,8 @@ public static partial class PaymentsImport
 
     private const int ScannedRows = 60;
 
+    private sealed record SheetBalance(decimal Value, bool Chained);
+
     private static readonly string[] MonthNames =
     [
         "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec",
@@ -24,16 +26,16 @@ public static partial class PaymentsImport
         ["Przelew na oszczędnościowe"] = SavingsAccount,
     };
 
-    public static IReadOnlyList<PaymentMonth> Read(Stream stream)
+    public static IReadOnlyList<PaymentMonth> Read(Stream stream, DateOnly today)
     {
         var found = Spreadsheet.Read(stream)
             .Select(ReadMonth)
-            .OfType<(PaymentMonth Month, decimal? Balance)>()
+            .OfType<(PaymentMonth Month, SheetBalance? Balance)>()
             .DistinctBy(x => (x.Month.Year, x.Month.Month))
             .OrderBy(x => x.Month.Year)
             .ThenBy(x => x.Month.Month)
             .ToList();
-        KeepTypedBalances(found);
+        KeepSheetBalances(found, today);
         var months = found.Select(x => x.Month).ToList();
 
         return months.Count > 0
@@ -41,21 +43,23 @@ public static partial class PaymentsImport
             : throw new SpreadsheetException("W pliku nie ma arkuszy miesięcznych, np. „Grudzień 2026” z kolumnami „Koszty stałe” i „Koszty zmienne”.");
     }
 
-    private static void KeepTypedBalances(List<(PaymentMonth Month, decimal? Balance)> months)
+    private static void KeepSheetBalances(List<(PaymentMonth Month, SheetBalance? Balance)> months, DateOnly today)
     {
         var balance = 0m;
-        foreach (var (month, typed) in months)
+        foreach (var (month, sheet) in months)
         {
             var taxed = month.Incomes.Where(x => x.Taxed).Sum(x => x.Amount);
-            var automatic = balance + month.Fixed.Concat(month.Variable)
-                .Where(x => x.Account == SavingsAccount)
+            var done = month.Fixed.Concat(month.Variable)
+                .Where(x => x.Account == SavingsAccount && x.Status == PaymentStatus.Paid)
                 .Sum(x => x.Percent is { } percent ? Math.Round(taxed * percent / 100, 2) : x.Amount);
-            month.Savings = typed is { } value && Math.Abs(value - automatic) > 0.01m ? value : null;
-            balance = month.Savings ?? automatic;
+            var past = month.Year < today.Year || (month.Year == today.Year && month.Month < today.Month);
+            var keep = sheet is not null && (past || !sheet.Chained) && Math.Abs(sheet.Value - balance - done) > 0.01m;
+            month.SavingsStart = keep ? sheet!.Value - done : null;
+            balance = (month.SavingsStart ?? balance) + done;
         }
     }
 
-    private static (PaymentMonth Month, decimal? Balance)? ReadMonth(Sheet sheet)
+    private static (PaymentMonth Month, SheetBalance? Balance)? ReadMonth(Sheet sheet)
     {
         var parts = sheet.Name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length != 2
@@ -106,9 +110,12 @@ public static partial class PaymentsImport
             MarkOutsideBudget(formula, items);
         }
 
-        var balance = Find(sheet, "Konto oszczędnościowe") is { } savings
-            ? sheet.At(savings.Column + 1, savings.Row + 1).Number
-            : null;
+        SheetBalance? balance = null;
+        if (Find(sheet, "Konto oszczędnościowe") is { } savings)
+        {
+            var cell = sheet.At(savings.Column + 1, savings.Row + 1);
+            balance = cell.Number is { } value ? new SheetBalance(value, cell.Formula?.Contains('!') == true) : null;
+        }
 
         return (month, balance);
     }

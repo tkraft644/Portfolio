@@ -27,6 +27,8 @@ public sealed class Income
     public bool Taxed { get; set; }
 
     public bool FromHours { get; set; }
+
+    public bool Manual { get; set; }
 }
 
 public sealed class PaymentItem
@@ -70,7 +72,7 @@ public sealed class PaymentMonth
     public List<PaymentItem> Variable { get; set; } = [];
 
     [Range(-100000000, 100000000)]
-    public decimal? Savings { get; set; }
+    public decimal? SavingsStart { get; set; }
 
     public decimal Norm { get; set; }
 

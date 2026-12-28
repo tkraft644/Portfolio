@@ -2,9 +2,10 @@
 import { computed, onMounted, ref } from 'vue';
 import { monthName } from '~/hours/format';
 import { apiGet } from '~/utils/api';
-import { copyMonth, emptyMonth, formatAmount, incomeAmount, money, monthKey, parseAmount, savingsAccount, savingsBalances, totals } from '~/payments/calculator';
+import { companyAccount, computedIncome, copyMonth, emptyMonth, formatAmount, incomeAmount, money, monthKey, monthSavings, savingsAccount, savingsBalances, totals } from '~/payments/calculator';
 import { current, findMonth, importFile, load, put, removeMonth, restore, retry, shift, state, update } from '~/payments/store';
 import type { Group, Income, PaymentItem, PaymentStatus, PaymentsBackup } from '~/payments/types';
+import AmountInput from './AmountInput.vue';
 import Dialog from './Dialog.vue';
 import IncomeDialog from './IncomeDialog.vue';
 import ItemDialog from './ItemDialog.vue';
@@ -13,7 +14,6 @@ import ItemList from './ItemList.vue';
 type Open =
   | { type: 'item'; group: Group; index: number | null }
   | { type: 'income'; index: number | null }
-  | { type: 'savings' }
   | { type: 'menu' }
   | { type: 'backups' }
   | null;
@@ -26,12 +26,15 @@ const groups: { key: Group; title: string }[] = [
 const open = ref<Open>(null);
 const onlyOpen = ref(false);
 const picker = ref<HTMLInputElement>();
-const savingsText = ref('');
 const backups = ref<PaymentsBackup[]>([]);
 
 const month = computed(() => findMonth(state.year, state.month));
 const summary = computed(() => (month.value ? totals(month.value) : null));
 const balance = computed(() => savingsBalances(state.months).get(monthKey(state.year, state.month)) ?? 0);
+const savings = computed(() => (month.value ? monthSavings(month.value) : { done: 0, waiting: 0 }));
+const otherAccounts = computed(() =>
+  (summary.value?.accounts ?? []).filter((account) => !summary.value?.base || account.name !== companyAccount),
+);
 const title = computed(() => `${monthName(state.month)} ${state.year}`);
 const normMonth = computed(() => monthName(state.month === 1 ? 12 : state.month - 1).toLowerCase());
 const template = computed(() => {
@@ -41,7 +44,7 @@ const template = computed(() => {
 const share = computed(() => (summary.value?.count ? Math.round((summary.value.done / summary.value.count) * 100) : 0));
 const accounts = computed(() => [
   ...new Set([
-    'Firmowe',
+    companyAccount,
     savingsAccount,
     ...state.months.flatMap((item) => [...item.fixed, ...item.variable].map((entry) => entry.account)).filter(Boolean),
   ]),
@@ -124,19 +127,23 @@ function removeIncome() {
   close();
 }
 
-function editSavings() {
-  savingsText.value = formatAmount(balance.value);
-  open.value = { type: 'savings' };
+const setBalance = (value: number) => update((draft) => (draft.savingsStart = Math.round((value - monthSavings(draft).done) * 100) / 100));
+const clearBalance = () => update((draft) => (draft.savingsStart = null));
+
+function setIncome(index: number, amount: number) {
+  update((draft) => {
+    const income = draft.incomes[index]!;
+    income.amount = amount;
+    income.manual = computedIncome(income) !== null;
+  });
 }
 
-function saveSavings(automatic: boolean) {
-  const value = parseAmount(savingsText.value);
-  if (!automatic && value === null) {
-    return;
-  }
-
-  update((draft) => (draft.savings = automatic ? null : value));
-  close();
+function resetIncome(index: number) {
+  update((draft) => {
+    const income = draft.incomes[index]!;
+    income.manual = false;
+    income.amount = computedIncome(income) ?? income.amount;
+  });
 }
 
 function pickFile() {
@@ -233,6 +240,10 @@ onMounted(load);
           <span>Do zapłaty <strong>{{ money(summary.open) }}</strong></span>
           <span class="pay-muted">{{ summary.done }} z {{ summary.count }}</span>
         </div>
+        <div v-if="summary.base" class="pay-split">
+          <span>Na prywatne <strong>{{ money(summary.company.toPrivate) }}</strong></span>
+          <span class="pay-muted">Oszczędności <strong>{{ money(balance) }}</strong></span>
+        </div>
         <div class="pay-filter" role="group" aria-label="Filtr pozycji">
           <button type="button" :aria-pressed="!onlyOpen" @click="onlyOpen = false">Wszystkie</button>
           <button type="button" :aria-pressed="onlyOpen" @click="onlyOpen = true">Do zapłaty</button>
@@ -257,16 +268,56 @@ onMounted(load);
       <div class="pay-extra">
         <section class="vs-panel compact">
           <h3>Przelewy</h3>
-          <dl class="pay-accounts">
-            <template v-for="account in summary.accounts" :key="account.name">
+          <template v-if="summary.base">
+            <dl class="pay-accounts">
+              <dt>
+                Na firmowe wpłynie
+                <small v-if="summary.company.vat">w tym VAT {{ money(summary.company.vat) }}</small>
+              </dt>
+              <dd>{{ money(summary.company.incoming) }}</dd>
+              <dt>Musi zostać na firmowym</dt>
+              <dd>{{ money(summary.company.keep) }}</dd>
+            </dl>
+            <details v-if="summary.company.items.length" class="pay-details">
+              <summary>Z czego to jest</summary>
+              <dl class="pay-accounts">
+                <template v-for="(item, index) in summary.company.items" :key="index">
+                  <dt>{{ item.name }}</dt>
+                  <dd>{{ money(item.amount) }}</dd>
+                </template>
+              </dl>
+            </details>
+            <div class="pay-private">
+              <span>Na prywatne możesz przelać</span>
+              <strong :class="{ negative: summary.company.toPrivate < 0 }">{{ money(summary.company.toPrivate) }}</strong>
+            </div>
+          </template>
+          <dl v-if="otherAccounts.length" class="pay-accounts">
+            <template v-for="account in otherAccounts" :key="account.name">
               <dt>{{ account.name }}</dt>
               <dd>{{ money(account.amount) }}</dd>
             </template>
           </dl>
-          <p v-if="!summary.accounts.length" class="pay-muted">Ustaw konto w pozycji, a pojawi się tu suma.</p>
-          <button type="button" class="pay-line" @click="editSavings">
-            <span>Saldo oszczędnościowe</span>
-            <strong>{{ money(balance) }}</strong>
+          <p v-else-if="!summary.base" class="pay-muted mb-0">Ustaw konto w pozycji, a pojawi się tu suma.</p>
+        </section>
+
+        <section class="vs-panel compact">
+          <h3>Oszczędności</h3>
+          <div class="pay-income-row">
+            <span>Stan konta</span>
+            <AmountInput :value="balance" label="Stan konta oszczędnościowego" @commit="setBalance" />
+          </div>
+          <dl class="pay-accounts">
+            <dt>Przelane w tym miesiącu</dt>
+            <dd>{{ money(savings.done) }}</dd>
+            <dt>Czeka na przelew</dt>
+            <dd>{{ money(savings.waiting) }}</dd>
+          </dl>
+          <p class="pay-muted mb-0">
+            Odznacz jako zapłaconą pozycję z kontem „{{ savingsAccount }}”, a doda się do stanu. Stan możesz też wpisać ręcznie.
+          </p>
+          <button v-if="month.savingsStart !== null" type="button" class="btn btn-link pay-link" @click="clearBalance">
+            Stan ustawiony w tym miesiącu. Licz z poprzedniego
           </button>
         </section>
 
@@ -279,15 +330,20 @@ onMounted(load);
               Dodaj
             </button>
           </div>
-          <button v-for="(income, index) in month.incomes" :key="index" type="button" class="pay-line" @click="open = { type: 'income', index }">
-            <span>
-              {{ income.name }}
-              <small v-if="income.hours !== null && income.rate !== null">
-                {{ formatAmount(income.hours) }} h × {{ money(income.rate) }}{{ income.fromHours ? ` · norma za ${normMonth}` : '' }}
-              </small>
-            </span>
-            <strong>{{ money(incomeAmount(income)) }}</strong>
-          </button>
+          <div v-for="(income, index) in month.incomes" :key="index" class="pay-income">
+            <div class="pay-income-row">
+              <button type="button" class="pay-name" :aria-label="`Edytuj: ${income.name}`" @click="open = { type: 'income', index }">
+                <span>{{ income.name }}</span>
+                <small v-if="income.hours !== null && income.rate !== null">
+                  {{ formatAmount(income.hours) }} h × {{ money(income.rate) }}{{ income.fromHours ? ` · norma za ${normMonth}` : '' }}
+                </small>
+              </button>
+              <AmountInput :value="incomeAmount(income)" :label="`Kwota: ${income.name}`" @commit="(amount) => setIncome(index, amount)" />
+            </div>
+            <button v-if="income.manual" type="button" class="btn btn-link pay-link" @click="resetIncome(index)">
+              Wpisane ręcznie. Wróć do {{ money(computedIncome(income) ?? 0) }}
+            </button>
+          </div>
           <p v-if="!month.incomes.length" class="pay-muted mb-0">Brak przychodów.</p>
         </section>
       </div>
@@ -317,19 +373,6 @@ onMounted(load);
       @save="saveIncome"
       @remove="removeIncome"
     />
-
-    <Dialog v-if="open?.type === 'savings'" title="Saldo oszczędnościowe" @close="close">
-      <form class="pay-form" novalidate @submit.prevent="saveSavings(false)">
-        <p class="pay-muted mb-0">
-          Normalnie saldo liczy się samo: poprzedni miesiąc plus pozycje z kontem „{{ savingsAccount }}”. Wpisz kwotę, jeśli jest inne.
-        </p>
-        <input v-model="savingsText" class="form-control" inputmode="decimal" aria-label="Saldo" autocomplete="off" />
-        <div class="pay-dialog-actions">
-          <button type="submit" class="btn btn-secondary">Zapisz</button>
-          <button type="button" class="btn btn-outline-dark" @click="saveSavings(true)">Licz automatycznie</button>
-        </div>
-      </form>
-    </Dialog>
 
     <Dialog v-if="open?.type === 'menu'" title="Więcej" @close="close">
       <div class="pay-form">

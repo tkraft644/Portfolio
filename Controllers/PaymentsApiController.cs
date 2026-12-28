@@ -75,12 +75,13 @@ public class PaymentsApiController : AdminApiControllerBase
     public async Task<ActionResult<PaymentsView>> Import([FromForm] int revision, IFormFile file, CancellationToken cancellationToken)
     {
         IReadOnlyList<PaymentMonth> months;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         try
         {
             using var buffer = new MemoryStream();
             await file.CopyToAsync(buffer, cancellationToken);
             buffer.Position = 0;
-            months = PaymentsImport.Read(buffer);
+            months = PaymentsImport.Read(buffer, today);
         }
         catch (SpreadsheetException exception)
         {
@@ -92,7 +93,7 @@ public class PaymentsApiController : AdminApiControllerBase
         }
 
         var state = await _store.LoadAsync(cancellationToken);
-        PaymentsHours.Link(months, DateOnly.FromDateTime(DateTime.UtcNow));
+        PaymentsHours.Link(months, today);
         foreach (var month in months)
         {
             state.Data.Put(month);

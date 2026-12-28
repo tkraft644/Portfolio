@@ -228,8 +228,7 @@ body:has(.pay-dialog[open]) {
   color: #ffffff;
 }
 
-#payments-app .pay-name,
-#payments-app .pay-line {
+#payments-app .pay-name {
   border: 0;
   background: none;
   color: var(--text);
@@ -267,23 +266,48 @@ body:has(.pay-dialog[open]) {
   color: var(--text);
 }
 
-#payments-app .pay-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.3rem 0;
+#payments-app .pay-income,
+#payments-app .pay-private {
   border-top: 1px solid var(--panel-border);
 }
 
-#payments-app .pay-line small {
-  display: block;
+#payments-app .pay-income-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
 }
 
-#payments-app .pay-line strong {
-  white-space: nowrap;
+#payments-app .pay-private {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+}
+
+#payments-app .pay-private strong {
+  color: var(--paid);
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+#payments-app .pay-private strong.negative {
+  color: #d1434b;
+}
+
+#payments-app .pay-details {
+  margin-bottom: 0.6rem;
+}
+
+#payments-app .pay-details summary {
+  min-height: 2rem;
+  color: var(--link);
+}
+
+#payments-app .pay-link {
+  color: var(--link);
+  padding: 0.25rem 0;
+  text-align: left;
 }
 
 #payments-app .pay-accounts {
@@ -295,6 +319,10 @@ body:has(.pay-dialog[open]) {
 
 #payments-app .pay-accounts dt {
   font-weight: 400;
+}
+
+#payments-app .pay-accounts dt small {
+  display: block;
 }
 
 #payments-app .pay-accounts dd {

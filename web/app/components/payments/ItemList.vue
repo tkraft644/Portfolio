@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { formatAmount, itemAmount, money, parseAmount } from '~/payments/calculator';
+import { formatAmount, itemAmount, money } from '~/payments/calculator';
 import type { PaymentItem, PaymentStatus } from '~/payments/types';
+import AmountInput from './AmountInput.vue';
 
 const props = defineProps<{ title: string; items: PaymentItem[]; base: number; onlyOpen: boolean }>();
 const emit = defineEmits<{ add: []; edit: [index: number]; status: [index: number, status: PaymentStatus]; amount: [index: number, amount: number] }>();
@@ -16,21 +17,11 @@ const total = computed(() => props.items.reduce((sum, item) => sum + itemAmount(
 const toggle = (index: number, item: PaymentItem, status: PaymentStatus) =>
   emit('status', index, item.status === status ? 'Open' : status);
 
-function changeAmount(event: Event, index: number, previous: number) {
-  const input = event.target as HTMLInputElement;
-  const value = parseAmount(input.value);
-  input.value = formatAmount(value ?? previous);
-  if (value !== null && value !== previous) {
-    emit('amount', index, value);
-  }
-}
-
 const details = (item: PaymentItem) =>
   [item.percent === null ? '' : `${String(item.percent).replace('.', ',')}%`, item.account, item.outsideBudget ? 'poza „Zostaje”' : '']
     .filter(Boolean)
     .join(' · ');
 
-const select = (event: Event) => (event.target as HTMLInputElement).select();
 </script>
 
 <template>
@@ -60,16 +51,7 @@ const select = (event: Event) => (event.target as HTMLInputElement).select();
           <span>{{ item.name }}</span>
           <small v-if="details(item)">{{ details(item) }}</small>
         </button>
-        <input
-          v-if="item.percent === null"
-          class="form-control pay-amount"
-          inputmode="decimal"
-          :value="formatAmount(value)"
-          :aria-label="`Kwota: ${item.name}`"
-          @focus="select"
-          @change="changeAmount($event, index, value)"
-          @keydown.enter="($event.target as HTMLInputElement).blur()"
-        />
+        <AmountInput v-if="item.percent === null" :value="value" :label="`Kwota: ${item.name}`" @commit="(amount) => emit('amount', index, amount)" />
         <button v-else type="button" class="pay-amount pay-computed" :aria-label="`Kwota: ${item.name}`" @click="emit('edit', index)">
           {{ formatAmount(value) }}
         </button>
