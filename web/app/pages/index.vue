@@ -17,11 +17,16 @@ const roleLine = computed(() =>
 const groups = computed(() => groupTechnologies(summary.value?.mainTechnologies ?? []));
 const groupLabels = { backend: 'Home.Backend', frontend: 'Home.Frontend', tools: 'Home.Tools' } as const;
 
-useHead({ title: () => t('Home.Title'), bodyAttrs: { class: 'is-hero' } });
+const pageTitle = computed(() => (summary.value ? `${summary.value.name} - ${summary.value.role}` : t('Home.Title')));
+const description = computed(() =>
+  summary.value ? `${roleLine.value} ${summary.value.mainTechnologies.slice(0, 8).join(', ')}.` : '',
+);
+
+useHead({ title: () => pageTitle.value, titleTemplate: '%s', bodyAttrs: { class: 'is-hero' } });
 useSeoMeta({
-  description: () => roleLine.value,
-  ogTitle: () => summary.value?.name,
-  ogDescription: () => roleLine.value,
+  description: () => description.value,
+  ogTitle: () => pageTitle.value,
+  ogDescription: () => description.value,
 });
 </script>
 

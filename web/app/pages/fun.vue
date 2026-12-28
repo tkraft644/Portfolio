@@ -27,6 +27,7 @@ watch(lang, start, { flush: 'post' });
 onBeforeUnmount(halt);
 
 useHead({ title: () => t('Fun.Title') });
+useSeoMeta({ description: () => t('Fun.Description'), ogDescription: () => t('Fun.Description') });
 </script>
 
 <template>

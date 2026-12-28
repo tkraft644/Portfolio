@@ -8,6 +8,7 @@ const { t } = useLang();
 const data = await useContent<Projects>('projects');
 
 useHead({ title: () => t('Projects.Title') });
+useSeoMeta({ description: () => t('Projects.Description'), ogDescription: () => t('Projects.Description') });
 </script>
 
 <template>

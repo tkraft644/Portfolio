@@ -14,7 +14,7 @@ const experience = computed(() => newestFirst(about.value?.experience ?? []));
 const education = computed(() => newestFirst(about.value?.education ?? []));
 
 useHead({ title: () => t('About.Title') });
-useSeoMeta({ description: () => about.value?.bio });
+useSeoMeta({ description: () => about.value?.bio, ogDescription: () => about.value?.bio });
 </script>
 
 <template>

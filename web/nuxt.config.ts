@@ -16,6 +16,9 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     apiBase: 'http://localhost:5017',
+    public: {
+      siteUrl: 'https://tomaszkraft.pl',
+    },
   },
   routeRules: {
     '/**': {
@@ -27,7 +30,7 @@ export default defineNuxtConfig({
         'Cross-Origin-Opener-Policy': 'same-origin',
       },
     },
-    '/admin': { ssr: false },
-    '/admin/**': { ssr: false },
+    '/admin': { ssr: false, headers: { 'X-Robots-Tag': 'noindex' } },
+    '/admin/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex' } },
   },
 });

@@ -55,6 +55,7 @@ async function send() {
 }
 
 useHead({ title: () => t('Contact.Title') });
+useSeoMeta({ description: () => t('Contact.Description'), ogDescription: () => t('Contact.Description') });
 </script>
 
 <template>
@@ -84,12 +85,11 @@ useHead({ title: () => t('Contact.Title') });
             <h2 class="h5 mb-3">{{ t('Contact.DownloadCvHeading') }}</h2>
             <a class="btn btn-primary" href="/files/TomaszKraftCV.pdf" download="TomaszKraftCV.pdf">{{ t('Contact.DownloadCvButton') }}</a>
 
-            <hr class="my-4" />
+            <template v-if="contact.cvEmailEnabled">
+              <hr class="my-4" />
 
-            <h2 class="h5 mb-3">{{ t('Contact.EmailCvHeading') }}</h2>
+              <h2 class="h5 mb-3">{{ t('Contact.EmailCvHeading') }}</h2>
 
-            <div v-if="!contact.cvEmailEnabled" class="alert alert-info mb-0">{{ t('Contact.CvEmailDisabled') }}</div>
-            <template v-else>
               <div v-if="sent" class="alert alert-success" role="status">{{ t('Contact.CvSentSuccess') }}</div>
               <div v-if="failure" class="alert alert-danger" role="alert">
                 <div>{{ t('Contact.ValidationError') }}</div>
