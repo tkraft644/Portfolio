@@ -33,7 +33,7 @@ public class PortfolioContentService : IPortfolioContentService
                 "Entity Framework Core",
                 "Autofac",
                 "xUnit",
-                "Angular (SPA)",
+                "Vue 3",
                 "TypeScript",
                 "WPF + MVVM",
                 "DevExpress",
@@ -52,10 +52,10 @@ public class PortfolioContentService : IPortfolioContentService
         {
             Bio = isEnglish
                 ? $"I am a .NET developer with {yearsOfExperience} years of experience. I build web and desktop applications " +
-                  "using .NET, C#, ASP.NET Core, WPF and EF Core. I focus on high code quality, architecture " +
+                  "using .NET, C#, ASP.NET Core, Vue 3, WPF and EF Core. I focus on high code quality, architecture " +
                   "and good engineering practices. In my free time I am interested in photography and off-road automotive."
                 : $"Jestem .NET developerem z {yearsOfExperience}-letnim doświadczeniem. Tworzę aplikacje webowe i desktopowe " +
-                  "w technologii .NET, C#, ASP.NET Core, WPF oraz EF Core. Interesuje mnie wysoka jakość kodu, " +
+                  "w technologii .NET, C#, ASP.NET Core, Vue 3, WPF oraz EF Core. Interesuje mnie wysoka jakość kodu, " +
                   "architektura i dobre praktyki. Hobbystycznie interesuję się fotografią oraz motoryzacją off-roadową.",
 
             Hobbies = isEnglish
@@ -116,6 +116,7 @@ public class PortfolioContentService : IPortfolioContentService
                         ? new List<string>
                         {
                             "Building ASP.NET Core MVC and Web API applications",
+                            "Building user interfaces with Vue 3",
                             "Working with Entity Framework Core and SQL Server",
                             "Developing WPF desktop applications with MVVM and DevExpress",
                             "System integrations and code refactoring"
@@ -123,6 +124,7 @@ public class PortfolioContentService : IPortfolioContentService
                         : new List<string>
                         {
                             "Tworzenie aplikacji webowych ASP.NET Core MVC i Web API",
+                            "Tworzenie interfejsów użytkownika w Vue 3",
                             "Praca z Entity Framework Core oraz SQL Server",
                             "Aplikacje desktopowe WPF + MVVM + DevExpress",
                             "Integracje systemów, refaktoryzacja kodu"
@@ -196,6 +198,7 @@ public class PortfolioContentService : IPortfolioContentService
                         "C#",
                         ".NET 8",
                         "ASP.NET Core",
+                        "Vue 3",
                         "WPF + MVVM + DevExpress",
                         "Entity Framework Core",
                         "SQL Server"

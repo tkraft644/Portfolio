@@ -15,8 +15,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    ports:
-      - "127.0.0.1:8080:8080"
     restart: unless-stopped
     depends_on:
       - mssql
@@ -34,6 +32,17 @@ services:
       ConnectionStrings__Portfolio: "Server=mssql,1433;Database=portfolio;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Your_password123!};TrustServerCertificate=True"
     volumes:
       - portfolio_keys:/root/.aspnet/DataProtection-Keys
+
+  web:
+    build:
+      context: ./web
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    depends_on:
+      - portfolio
+    environment:
+      NUXT_API_BASE: "http://portfolio:8080"
 
 volumes:
   mssql_data:

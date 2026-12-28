@@ -15,10 +15,16 @@ public class PortfolioApiController : ControllerBase
     private readonly IPortfolioContentService _contentService;
     private readonly ICvEmailSender _cvEmailSender;
 
-    public PortfolioApiController(IPortfolioContentService contentService, ICvEmailSender cvEmailSender)
+    private readonly ILogger<PortfolioApiController> _logger;
+
+    public PortfolioApiController(
+        IPortfolioContentService contentService,
+        ICvEmailSender cvEmailSender,
+        ILogger<PortfolioApiController> logger)
     {
         _contentService = contentService;
         _cvEmailSender = cvEmailSender;
+        _logger = logger;
     }
 
     [HttpGet("summary")]
@@ -37,6 +43,29 @@ public class PortfolioApiController : ControllerBase
             info = _contentService.GetContactInfo(),
             cvEmailEnabled = _cvEmailSender.IsEnabled
         });
+
+    [HttpPost("contact/cv")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("contact")]
+    public async Task<IActionResult> SendCv(CvRequestModel request, CancellationToken cancellationToken)
+    {
+        if (!_cvEmailSender.IsEnabled)
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict);
+        }
+
+        try
+        {
+            await _cvEmailSender.SendCvAsync(request.Email, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd podczas wysyłania CV");
+            return Problem(statusCode: StatusCodes.Status502BadGateway);
+        }
+
+        return NoContent();
+    }
 
     [HttpGet("/api/fun/leaderboard")]
     public async Task<ActionResult<List<FunLeaderboardEntryViewModel>>> GetFunLeaderboard(

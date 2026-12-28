@@ -1,0 +1,31 @@
+export function useTheme() {
+  const theme = useState<'light' | 'dark' | null>('theme', () => null);
+
+  function current(): 'light' | 'dark' {
+    const explicit = document.documentElement.dataset.theme;
+    if (explicit === 'light' || explicit === 'dark') {
+      return explicit;
+    }
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  const sync = () => (theme.value = current());
+
+  onMounted(() => {
+    sync();
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sync);
+  });
+  onBeforeUnmount(() => window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', sync));
+
+  function toggle() {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('portfolio_theme', next);
+    } catch {}
+    document.documentElement.dataset.theme = next;
+    theme.value = next;
+  }
+
+  return { theme, toggle };
+}

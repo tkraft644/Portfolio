@@ -1,5 +1,7 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Portfolio.Data;
 
@@ -36,6 +38,11 @@ public sealed class PortfolioDbMigrator
 
     private async Task TryCreateBaselineForExistingDatabaseAsync(CancellationToken cancellationToken)
     {
+        if (!await _db.GetService<IRelationalDatabaseCreator>().ExistsAsync(cancellationToken))
+        {
+            return;
+        }
+
         var applied = (await _db.Database.GetAppliedMigrationsAsync(cancellationToken)).ToList();
         if (applied.Count > 0)
         {

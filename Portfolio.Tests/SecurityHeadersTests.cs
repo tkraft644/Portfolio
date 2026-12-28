@@ -17,9 +17,9 @@ public class SecurityHeadersTests : IClassFixture<PortfolioWebApplicationFactory
     }
 
     [Fact]
-    public async Task GetRoot_ReturnsExpectedSecurityHeaders()
+    public async Task GetApi_ReturnsExpectedSecurityHeaders()
     {
-        using var response = await _client.GetAsync("/");
+        using var response = await _client.GetAsync("/api/portfolio/summary");
         response.EnsureSuccessStatusCode();
 
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());

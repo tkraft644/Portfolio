@@ -49,11 +49,11 @@ public sealed class PortfolioDbSeeder
             HeroBackgroundUrl = "/img/hero-dotnet-code.svg",
             AboutBioTemplatePl =
                 "Jestem .NET developerem z {0}-letnim doświadczeniem. Tworzę aplikacje webowe i desktopowe " +
-                "w technologii .NET, C#, ASP.NET Core, WPF oraz EF Core. Interesuje mnie wysoka jakość kodu, " +
+                "w technologii .NET, C#, ASP.NET Core, Vue 3, WPF oraz EF Core. Interesuje mnie wysoka jakość kodu, " +
                 "architektura i dobre praktyki. Hobbystycznie interesuję się fotografią oraz motoryzacją off-roadową.",
             AboutBioTemplateEn =
                 "I am a .NET developer with {0} years of experience. I build web and desktop applications " +
-                "using .NET, C#, ASP.NET Core, WPF and EF Core. I focus on high code quality, architecture " +
+                "using .NET, C#, ASP.NET Core, Vue 3, WPF and EF Core. I focus on high code quality, architecture " +
                 "and good engineering practices. In my free time I am interested in photography and off-road automotive.",
             ContactEmail = "tomasz.kraft.solutions@gmail.com",
             ContactPhone = "+48 668 005 812"
@@ -69,7 +69,7 @@ public sealed class PortfolioDbSeeder
             Tech(profile, 60, "Entity Framework Core"),
             Tech(profile, 70, "Autofac"),
             Tech(profile, 80, "xUnit"),
-            Tech(profile, 90, "Angular (SPA)"),
+            Tech(profile, 90, "Vue 3"),
             Tech(profile, 100, "TypeScript"),
             Tech(profile, 110, "WPF + MVVM"),
             Tech(profile, 120, "DevExpress"),
@@ -120,6 +120,7 @@ public sealed class PortfolioDbSeeder
         expVectio.Responsibilities.AddRange(new[]
         {
             Responsibility(expVectio, 10, "Tworzenie aplikacji webowych ASP.NET Core MVC i Web API", "Building ASP.NET Core MVC and Web API applications"),
+            Responsibility(expVectio, 15, "Tworzenie interfejsów użytkownika w Vue 3", "Building user interfaces with Vue 3"),
             Responsibility(expVectio, 20, "Praca z Entity Framework Core oraz SQL Server", "Working with Entity Framework Core and SQL Server"),
             Responsibility(expVectio, 30, "Aplikacje desktopowe WPF + MVVM + DevExpress", "Developing WPF desktop applications with MVVM and DevExpress"),
             Responsibility(expVectio, 40, "Integracje systemów, refaktoryzacja kodu", "System integrations and code refactoring")
@@ -186,6 +187,7 @@ public sealed class PortfolioDbSeeder
             ProjectTech(projectVectio, 10, "C#"),
             ProjectTech(projectVectio, 20, ".NET 8"),
             ProjectTech(projectVectio, 30, "ASP.NET Core"),
+            ProjectTech(projectVectio, 35, "Vue 3"),
             ProjectTech(projectVectio, 40, "WPF + MVVM + DevExpress"),
             ProjectTech(projectVectio, 50, "Entity Framework Core"),
             ProjectTech(projectVectio, 60, "SQL Server")

@@ -1,0 +1,305 @@
+#hours-app {
+  --good: #1a7f37;
+  --bad: #c62828;
+  --warn: #a15c00;
+  --info: #0969da;
+  --soft: rgba(127, 127, 127, 0.12);
+  --info-soft: rgba(9, 105, 218, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #hours-app {
+    --good: #6fdd8b;
+    --bad: #ff8a80;
+    --warn: #ffc46b;
+    --info: #79c0ff;
+  }
+}
+
+:root[data-theme='dark'] #hours-app {
+  --good: #6fdd8b;
+  --bad: #ff8a80;
+  --warn: #ffc46b;
+  --info: #79c0ff;
+}
+
+#hours-app .hours {
+  padding: 0.9rem;
+  background: var(--page-surface-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+}
+
+#hours-app .hours,
+#hours-app .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#hours-app .hours-bar,
+#hours-app .between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+#hours-app .hours-tabs,
+#hours-app .row-gap,
+#hours-app .chips,
+#hours-app .kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#hours-app .kinds > * {
+  flex: 1;
+}
+
+#hours-app .grow {
+  flex: 1;
+}
+
+#hours-app .label {
+  width: 4rem;
+}
+
+#hours-app .compact {
+  padding: 0.9rem;
+}
+
+#hours-app .month {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+#hours-app .day-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+#hours-app .line {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+}
+
+#hours-app .line .row-gap > input:not(.time) {
+  flex: 1;
+  width: 0;
+}
+
+#hours-app .time {
+  width: 6.5rem;
+  text-align: center;
+}
+
+#hours-app .form-select,
+#hours-app textarea.form-control,
+#hours-app input[type='file'] {
+  background-color: var(--input-bg);
+  border-color: var(--input-border);
+  color: var(--input-text);
+}
+
+#hours-app .form-select {
+  width: auto;
+}
+
+#hours-app .form-control::placeholder {
+  color: var(--card-subtitle);
+  opacity: 0.6;
+}
+
+#hours-app .settings {
+  max-width: 720px;
+}
+
+#hours-app .calculator {
+  width: 100%;
+  max-width: 320px;
+}
+
+#hours-app .keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+}
+
+#hours-app .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.6rem;
+}
+
+#hours-app .tile {
+  height: 100%;
+  padding: 0.7rem 0.8rem;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+}
+
+#hours-app .tile-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+#hours-app .tile-button,
+#hours-app .cell,
+#hours-app .item-row {
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#hours-app .tile-button {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+#hours-app .calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+#hours-app .cell {
+  display: flex;
+  flex-direction: column;
+  min-height: 6rem;
+  padding: 0.35rem 0.5rem;
+  overflow: hidden;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+}
+
+#hours-app .cell.free {
+  background: var(--soft);
+}
+
+#hours-app .cell.timeoff {
+  background: var(--info-soft);
+}
+
+#hours-app .cell.selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+#hours-app .cell-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+#hours-app .cell-hours {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+#hours-app .cell-project,
+#hours-app .cell-note {
+  overflow: hidden;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#hours-app .project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.5rem 5.5rem 8rem auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.2rem 0;
+}
+
+#hours-app .justify-self-start {
+  justify-self: start;
+}
+
+#hours-app .item-row {
+  display: grid;
+  grid-template-columns: 9rem 4rem minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.2rem 0 0.2rem 1.5rem;
+  background: none;
+  border: 0;
+}
+
+#hours-app .muted {
+  color: var(--card-subtitle);
+}
+
+#hours-app .good {
+  color: var(--good);
+}
+
+#hours-app .bad {
+  color: var(--bad);
+}
+
+#hours-app .warn {
+  color: var(--warn);
+}
+
+#hours-app .info {
+  color: var(--info);
+}
+
+#hours-app .accent {
+  color: var(--accent);
+}
+
+@media (max-width: 1100px) {
+  #hours-app .month {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  #hours-app .hours {
+    padding: 0.5rem;
+  }
+
+  #hours-app .calendar {
+    gap: 0.2rem;
+  }
+
+  #hours-app .cell {
+    min-height: 3.5rem;
+    padding: 0.2rem;
+  }
+
+  #hours-app .cell-project,
+  #hours-app .cell-note {
+    display: none;
+  }
+
+  #hours-app .cell-hours {
+    font-size: 0.85rem;
+  }
+
+  #hours-app .project-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  #hours-app .item-row {
+    grid-template-columns: 7rem 3.5rem minmax(0, 1fr);
+    padding-left: 0;
+  }
+}

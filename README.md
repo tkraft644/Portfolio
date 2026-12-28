@@ -1,12 +1,13 @@
-# Portfolio (ASP.NET Core + Angular)
+# Portfolio (Nuxt + ASP.NET Core API)
+
+Two applications:
+- `web/`: Nuxt 4 (Vue 3, TypeScript). Public pages are rendered on the server, the admin panel runs in the browser. It forwards `/api`, `/files` and `/health` to the API.
+- repository root: ASP.NET Core 9 JSON API with EF Core and SQL Server.
 
 ## Requirements
-- .NET SDK 9
-- Node.js **LTS** (recommended: 22.x). Angular 21 does not support Node 25 (build may crash).
+- Docker, or for local development: .NET SDK 9 and Node.js 24.
 
 ## Docker (recommended)
-If you have Docker Desktop installed, you can run the whole app without installing .NET/Node locally.
-
 1) Create `.env` (not committed to git):
 ```bash
 cp .env.example .env
@@ -15,22 +16,27 @@ Update at least `MSSQL_SA_PASSWORD` in `.env`.
 
 2) Run:
 ```bash
-docker compose up --build
+docker compose up -d --build
 ```
 
-Then open:
-- `http://localhost:8080/` (MVC views)
-- `http://localhost:8080/app/` (Angular SPA demo)
+Then open `http://localhost:8080/`.
 
-The app uses **EF Core + SQL Server** in Docker Compose, applies migrations on startup, and seeds default data only when profile data is missing.
+Compose starts three services: `web` (the only one published, on `127.0.0.1:8080`), `portfolio` (API) and `mssql`. The API applies migrations on startup and seeds default data only when profile data is missing. SQL Server is bound to `127.0.0.1:1433`.
 
-SQL Server is bound to `127.0.0.1:1433` (localhost only) by default.
-
-Alternatively (without Compose):
+## Local development
+Backend on `http://localhost:5017`:
 ```bash
-docker build -t portfolio .
-docker run --rm -p 8080:8080 -e ASPNETCORE_ENVIRONMENT=Production -e EmailSettings__Enabled=false portfolio
+dotnet run
 ```
+
+Frontend on `http://localhost:3000`, in a second terminal:
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Set `NUXT_API_BASE` if the API listens elsewhere.
 
 ## Database (EF Core + SQL Server + Migrations)
 If `ConnectionStrings:Portfolio` is set, the app reads portfolio content from SQL Server via EF Core.
@@ -66,48 +72,27 @@ dotnet ef database update --project Portfolio.csproj --startup-project Portfolio
 ```
 
 ## Admin panel (internal)
-There is a small internal admin UI for editing portfolio data stored in SQL Server.
+The panel edits the portfolio data stored in SQL Server.
 
 - By default it is disabled (`Admin:Enabled=false`) and returns 404.
-- Enable it via environment variables:
-  - `Admin__Enabled=true`
-  - `Admin__Password=...`
-- Open `http://localhost:8080/admin/login` and log in.
+- Enable it in `.env` with `ADMIN_ENABLED=true` and `ADMIN_PASSWORD=...` (outside Docker: `Admin__Enabled`, `Admin__Password`).
+- Use the "Log in" link in the navigation bar, or open `/admin/login`.
 
-In Docker Compose you can enable it via `.env`:
-- `ADMIN_ENABLED=true`
-- `ADMIN_PASSWORD=...`
+The panel covers the profile, technologies, hobbies, education, experience, social links and work hours.
 
-Admin pages:
-- `GET /admin` (dashboard)
-- `GET /admin/profile`
-- `GET /admin/technologies`
-- `GET /admin/social-links`
+## Work hours (`/admin/hours`)
+Needs SQL Server: all data is kept in the `HoursDocuments` table, with daily copies in `HoursBackups`.
+
+Existing data from the desktop app can be imported in the Settings tab by uploading `dane2.json`. Do not commit that file.
 
 ## Fun leaderboard
-- The mini-game (`/Home/Fun`) stores leaderboard entries in SQL table `PortfolioGameScores`.
+- The mini-game (`/fun`) stores leaderboard entries in SQL table `PortfolioGameScores`.
 - API endpoints:
   - `GET /api/fun/leaderboard?limit=10`
   - `POST /api/fun/leaderboard` with JSON body:
     - `playerName` (2-80 chars)
     - `score` (> 0)
 - The submit endpoint is rate-limited per IP (`fun-leaderboard-submit` policy).
-
-## Run (backend)
-```bash
-dotnet run
-```
-
-## Angular SPA demo
-- Open `http://localhost:<port>/app/`
-- The SPA fetches data from `GET /api/portfolio/*`
-
-## Angular dev server (optional)
-Run backend on `http://localhost:5017` (launchSettings `http` profile), then:
-```bash
-cd ClientApp
-npm start
-```
 
 ## Observability
 - Health checks:
@@ -117,29 +102,19 @@ npm start
 - Basic telemetry (counters + duration) for CV sending is emitted via `System.Diagnostics.Metrics` under `Portfolio` meter.
 
 ## Security
-- Security headers + Content Security Policy are added globally.
-- Rate limiting is enabled for `POST /Home/Contact` (CV e-mail form).
+- Security headers and a Content Security Policy are set by both applications; pages allow scripts only with a per-request nonce.
+- Changing requests need an antiforgery token from `GET /api/antiforgery`.
+- Rate limiting covers login, CV e-mail sending and leaderboard submissions.
 
 ## Tests
 ```bash
 dotnet test
 ```
 
-## Build Angular (optional)
-By default `dotnet build` does **not** build the Angular app (to keep backend builds fast and independent from Node).
-
-To build Angular as part of the .NET build:
 ```bash
-dotnet build -p:BuildClientAppOnBuild=true
-```
-
-Angular output is served under `/app` (from `wwwroot/app/browser`).
-
-If `/app` shows "Angular app not built", build the client:
-```bash
-cd ClientApp
-npm ci
-npm run build
+cd web
+npm test
+npm run typecheck
 ```
 
 ## CV e-mail sending

@@ -25,7 +25,7 @@ public class RateLimitingTests : IClassFixture<PortfolioWebApplicationFactory>
         for (var i = 0; i < 6; i++)
         {
             response = await _client.PostAsync(
-                "/Home/Contact",
+                "/api/portfolio/contact/cv",
                 new FormUrlEncodedContent(new Dictionary<string, string>()));
         }
 

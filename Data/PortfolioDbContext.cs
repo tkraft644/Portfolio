@@ -20,9 +20,14 @@ public class PortfolioDbContext : DbContext
     public DbSet<PortfolioProjectTechnologyEntity> ProjectTechnologies => Set<PortfolioProjectTechnologyEntity>();
     public DbSet<PortfolioChallengeEntity> Challenges => Set<PortfolioChallengeEntity>();
     public DbSet<PortfolioGameScoreEntity> GameScores => Set<PortfolioGameScoreEntity>();
+    public DbSet<HoursDocument> HoursDocuments => Set<HoursDocument>();
+    public DbSet<HoursBackup> HoursBackups => Set<HoursBackup>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.ApplyConfiguration(new HoursDocumentConfiguration());
+        modelBuilder.ApplyConfiguration(new HoursBackupConfiguration());
+
         var profile = modelBuilder.Entity<PortfolioProfileEntity>();
         profile.ToTable("PortfolioProfiles");
         profile.Property(x => x.Name).HasMaxLength(200).IsRequired();

@@ -1,0 +1,6 @@
+try {
+  const theme = localStorage.getItem('portfolio_theme');
+  if (theme === 'light' || theme === 'dark') {
+    document.documentElement.dataset.theme = theme;
+  }
+} catch {}

@@ -1,0 +1,27 @@
+{
+  "name": "portfolio-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "test": "vitest run",
+    "typecheck": "nuxt typecheck",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "bootstrap": "~5.3.3",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
+  },
+  "devDependencies": {
+    "@types/bootstrap": "^5.2.11",
+    "@types/node": "^24",
+    "typescript": "~5.9",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.5"
+  }
+}

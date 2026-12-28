@@ -1,12 +1,12 @@
 # Build artifacts
 bin/
 obj/
-wwwroot/app/
 
-# Node / Angular
-ClientApp/node_modules/
-ClientApp/dist/
-ClientApp/.angular/
+# Node / Nuxt
+web/node_modules/
+web/.nuxt/
+web/.output/
+web/.data/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

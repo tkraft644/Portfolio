@@ -10,11 +10,7 @@
 bin
 obj
 
-ClientApp/node_modules
-ClientApp/dist
-ClientApp/.angular
-
-wwwroot/app
+web
 
 **/*.log
 .DS_Store

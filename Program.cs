@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Data;
@@ -6,10 +7,11 @@ using Portfolio.Observability;
 using Portfolio.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpLogging;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using System.Globalization;
+using System.Net;
 using System.Text.Json;
 using System.Threading.RateLimiting;
 
@@ -18,6 +20,14 @@ var isEfDesignTime = AppDomain.CurrentDomain.GetAssemblies()
     .Any(x => string.Equals(x.GetName().Name, "Microsoft.EntityFrameworkCore.Design", StringComparison.Ordinal));
 
 builder.WebHost.ConfigureKestrel(options => { options.AddServerHeader = false; });
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse("10.0.0.0"), 8));
+    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse("172.16.0.0"), 12));
+    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse("192.168.0.0"), 16));
+});
 
 // Email settings
 builder.Services.AddOptions<EmailSettings>()
@@ -39,20 +49,16 @@ builder.Services.AddOptions<AdminSettings>()
     .ValidateOnStart();
 
 // Localization
-builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
     var cultures = new[] { new CultureInfo("pl"), new CultureInfo("en") };
     options.DefaultRequestCulture = new RequestCulture("pl");
     options.SupportedCultures = cultures;
     options.SupportedUICultures = cultures;
-    options.RequestCultureProviders.Insert(0, new CookieRequestCultureProvider());
 });
 
-// MVC
-builder.Services.AddControllersWithViews()
-    .AddViewLocalization()
-    .AddDataAnnotationsLocalization();
+builder.Services.AddControllersWithViews();
+builder.Services.AddProblemDetails();
 
 // Observability
 builder.Services.AddHealthChecks()
@@ -71,14 +77,14 @@ builder.Services.AddHttpLogging(options =>
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/admin/login";
-        options.AccessDeniedPath = "/admin/login";
         options.Cookie.Name = "portfolio_admin";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.SlidingExpiration = true;
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.Events.OnRedirectToLogin = context => Reject(context, StatusCodes.Status401Unauthorized);
+        options.Events.OnRedirectToAccessDenied = context => Reject(context, StatusCodes.Status403Forbidden);
     });
 
 builder.Services.AddAuthorization(options =>
@@ -91,6 +97,18 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("admin-login", context =>
+    {
+        var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(5),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        });
+    });
 
     options.AddPolicy("contact", context =>
     {
@@ -154,9 +172,11 @@ if (!isEfDesignTime &&
     await seeder.SeedAsync();
 }
 
+app.UseForwardedHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler();
     app.UseHsts();
 }
 
@@ -206,49 +226,6 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 
 app.UseStaticFiles();
 
-// Serve Angular app under /app from wwwroot/app/browser
-var angularBrowserRoot = Path.Combine(app.Environment.WebRootPath, "app", "browser");
-app.MapGet("/app", () => Results.Redirect("/app/"));
-if (Directory.Exists(angularBrowserRoot))
-{
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new PhysicalFileProvider(angularBrowserRoot),
-        RequestPath = "/app"
-    });
-}
-else
-{
-    app.MapGet("/app/{*path}", () =>
-        Results.Content(
-            """
-            <!doctype html>
-            <html lang="en">
-            <head>
-              <meta charset="utf-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1">
-              <title>Angular app not built</title>
-              <style>
-                body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; padding: 24px; max-width: 900px; margin: 0 auto; }
-                code { background: #f4f4f4; padding: 2px 6px; border-radius: 4px; }
-              </style>
-            </head>
-            <body>
-              <h1>Angular app not built</h1>
-              <p>This app serves Angular from <code>wwwroot/app/browser</code> under <code>/app</code>.</p>
-              <p>Build it with:</p>
-              <ul>
-                <li><code>dotnet publish</code> (recommended for deployment)</li>
-                <li><code>dotnet build -p:BuildClientAppOnBuild=true</code> (local build)</li>
-              </ul>
-              <p>Angular requires Node.js LTS (recommended: 22.x).</p>
-              <p><a href="/">Back to MVC</a></p>
-            </body>
-            </html>
-            """,
-            "text/html"));
-}
-
 app.UseRouting();
 
 app.UseRateLimiter();
@@ -257,23 +234,15 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// MVC routing
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
-
-// Angular fallback
-if (Directory.Exists(angularBrowserRoot))
-{
-    app.MapFallbackToFile("/app/{*path}", "index.html", new StaticFileOptions
-    {
-        FileProvider = new PhysicalFileProvider(angularBrowserRoot)
-    });
-}
-
 if (!isEfDesignTime)
 {
     app.Run();
+}
+
+static Task Reject(RedirectContext<CookieAuthenticationOptions> context, int statusCode)
+{
+    context.Response.StatusCode = statusCode;
+    return Task.CompletedTask;
 }
 
 static Task WriteHealthResponse(HttpContext context, Microsoft.Extensions.Diagnostics.HealthChecks.HealthReport report)
@@ -309,7 +278,6 @@ static string BuildCspHeaderValue(bool isHttps)
         "img-src 'self' data: https:",
         "font-src 'self' data:",
         "connect-src 'self'",
-        // Inline styles are needed (MVC uses small inline style attrs; Angular also sets styles dynamically).
         "style-src 'self' 'unsafe-inline'",
         "script-src 'self'"
     };
