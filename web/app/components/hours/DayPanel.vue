@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { duration, formatDate, fullDay, parseDuration } from '~/hours/format';
+import { usePhone } from '~/hours/phone';
 import { act, saveDay, state } from '~/hours/store';
 import type { DayActionType, DayKind, DayView, MonthView, ProjectName } from '~/hours/types';
 import KindButtons from './KindButtons.vue';
@@ -32,6 +33,17 @@ const missing = computed(() => props.day.missingProject);
 const clients = computed(() => [...new Set(props.recent.map((item) => item.client))]);
 const projectsOf = (client: string) =>
   props.recent.filter((item) => item.client.toLowerCase() === client.trim().toLowerCase()).map((item) => item.project);
+
+const phone = usePhone();
+const empty = computed(() => props.day.kind === 'Work' && props.day.minutes === null && !props.day.projects.length);
+const quick = computed(() => props.recent.slice(0, 2));
+const others = computed(() => props.recent.slice(empty.value ? 2 : 0, 8));
+const expanded = ref(Boolean(props.day.note || props.day.tickets));
+const showDetails = computed(() => !phone.value || expanded.value);
+const showExtras = computed(() => showDetails.value || (props.day.kind === 'Work' && !empty.value));
+
+const addRecent = (item: ProjectName) => run('AddProjectTime', { client: item.client, project: item.project });
+const shortDate = (date: string) => formatDate(date, { day: 'numeric', month: 'short' });
 
 async function save() {
   if (invalid(draft.time) || draft.lines.some((line) => invalid(line.time))) {
@@ -108,26 +120,40 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="vs-panel compact day-panel">
-    <div class="h5 mb-0">{{ formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}</div>
+  <div class="vs-panel compact day-panel" :class="{ filled: day.kind === 'Work' && !empty }">
+    <div class="h5 mb-0 day-title">{{ formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}</div>
     <div v-if="day.holiday" class="muted small">Święto</div>
 
     <KindButtons :current="day.kind" @pick="(kind) => run('Kind', { kind })" />
 
-    <template v-if="day.kind !== 'Free'">
-      <div class="row-gap">
-        <span class="muted small">Krok − / +</span>
-        <button type="button" class="btn btn-sm" :class="step === 1 ? 'btn-secondary' : 'btn-outline-dark'" @click="setStep(1)">1 min</button>
-        <button type="button" class="btn btn-sm" :class="step === 15 ? 'btn-secondary' : 'btn-outline-dark'" @click="setStep(15)">15 min</button>
-      </div>
+    <template v-if="empty">
+      <button
+        v-for="(item, index) in quick"
+        :key="`${item.client}/${item.project}`"
+        type="button"
+        class="btn quick"
+        :class="index ? 'btn-outline-dark' : 'btn-secondary'"
+        @click="addRecent(item)"
+      >
+        8:00 · {{ item.client }} / {{ item.project }}
+      </button>
+      <button v-if="day.previousWorked" type="button" class="btn btn-outline-dark quick" @click="copyPrevious">
+        Tak jak {{ shortDate(day.previousWorked) }}
+      </button>
+    </template>
 
-      <div v-if="day.kind === 'TimeOff' || !draft.lines.length" class="row-gap">
+    <template v-if="day.kind !== 'Free'">
+      <div v-if="day.kind === 'TimeOff' || !draft.lines.length" class="row-gap stepper">
         <button type="button" class="btn btn-sm btn-outline-dark" aria-label="Mniej" @click="nudge(draft, -step, fullDay)">−</button>
         <input v-model="draft.time" class="form-control form-control-sm time" :class="{ 'is-invalid': invalid(draft.time) }" placeholder="0:00" aria-label="Godziny" @change="tidyTime(draft)" />
         <button type="button" class="btn btn-sm btn-outline-dark" aria-label="Więcej" @click="nudge(draft, step, fullDay)">+</button>
-        <button type="button" class="btn btn-sm btn-secondary" @click="draft.time = '8:00'; save()">8h</button>
+        <button type="button" class="btn btn-sm btn-outline-dark" @click="draft.time = '8:00'; save()">8h</button>
+        <button type="button" class="btn btn-sm btn-outline-dark ms-auto" :aria-label="`Krok ${step} min, zmień`" @click="setStep(step === 15 ? 1 : 15)">±{{ step }}</button>
       </div>
-      <div v-else class="h5 mb-0">Razem {{ duration(total) }}</div>
+      <div v-else class="between">
+        <div class="h5 mb-0">Razem {{ duration(total) }}</div>
+        <button type="button" class="btn btn-sm btn-outline-dark" :aria-label="`Krok ${step} min, zmień`" @click="setStep(step === 15 ? 1 : 15)">±{{ step }}</button>
+      </div>
     </template>
 
     <template v-if="day.kind === 'Work'">
@@ -149,34 +175,36 @@ onBeforeUnmount(() => {
       <datalist id="hours-clients">
         <option v-for="name in clients" :key="name" :value="name" />
       </datalist>
-      <button type="button" class="btn btn-sm btn-outline-dark" @click="run('AddBlankProject')">+ Projekt</button>
     </template>
 
-    <template v-if="day.kind !== 'TimeOff' && recent.length">
-      <div class="muted small">Ostatnie projekty</div>
-      <div class="chips">
-        <button
-          v-for="item in recent.slice(0, 8)"
-          :key="`${item.client}/${item.project}`"
-          type="button"
-          class="btn btn-sm btn-outline-dark"
-          @click="run('AddProjectTime', { client: item.client, project: item.project })"
-        >
-          {{ item.client }} / {{ item.project }}
-        </button>
-      </div>
-    </template>
-
-    <button v-if="day.previousWorked" type="button" class="btn btn-sm btn-outline-dark" @click="copyPrevious">
-      Tak jak {{ formatDate(day.previousWorked, { day: 'numeric', month: 'short' }) }}
+    <button v-if="phone" type="button" class="btn btn-sm btn-link details-toggle" :aria-expanded="expanded" @click="expanded = !expanded">
+      {{ empty ? 'Inny projekt, tickety, notatka' : 'Tickety i notatka' }} {{ expanded ? '▴' : '▾' }}
     </button>
 
-    <label class="muted small" for="hours-tickets">Tickety</label>
-    <input id="hours-tickets" v-model="draft.tickets" class="form-control form-control-sm" placeholder="np. ABC-123, ABC-124" maxlength="500" @change="save" />
+    <template v-if="showExtras">
+      <button v-if="day.kind === 'Work'" type="button" class="btn btn-sm btn-outline-dark" @click="run('AddBlankProject')">+ Projekt</button>
+      <template v-if="day.kind !== 'TimeOff' && others.length">
+        <div class="muted small">Ostatnie projekty</div>
+        <div class="chips">
+          <button v-for="item in others" :key="`${item.client}/${item.project}`" type="button" class="btn btn-sm btn-outline-dark" @click="addRecent(item)">
+            {{ item.client }} / {{ item.project }}
+          </button>
+        </div>
+      </template>
+    </template>
 
-    <label class="muted small" for="hours-note">Notatka</label>
-    <textarea id="hours-note" v-model="draft.note" class="form-control form-control-sm" rows="3" maxlength="4000" @change="save"></textarea>
+    <div v-if="showDetails" class="details">
+      <button v-if="!empty && day.previousWorked" type="button" class="btn btn-sm btn-outline-dark" @click="copyPrevious">
+        Tak jak {{ shortDate(day.previousWorked) }}
+      </button>
 
-    <div v-if="missing" class="warn fw-bold small">Uzupełnij klienta i projekt</div>
+      <label class="muted small" for="hours-tickets">Tickety</label>
+      <input id="hours-tickets" v-model="draft.tickets" class="form-control form-control-sm" placeholder="np. ABC-123, ABC-124" maxlength="500" @change="save" />
+
+      <label class="muted small" for="hours-note">Notatka</label>
+      <textarea id="hours-note" v-model="draft.note" class="form-control form-control-sm" rows="3" maxlength="4000" @change="save"></textarea>
+    </div>
+
+    <div v-if="missing" class="warn fw-bold small missing">Uzupełnij klienta i projekt</div>
   </div>
 </template>

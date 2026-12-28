@@ -48,6 +48,15 @@ watch(
             </li>
           </ul>
 
+          <ul v-if="session.isAdmin && route.path.startsWith('/admin')" class="navbar-nav d-sm-none admin-sections">
+            <li v-for="section in adminSections" :key="section.to" class="nav-item">
+              <NuxtLink class="nav-link" :to="section.to" active-class="active">
+                <AdminIcon :name="section.icon" />
+                {{ section.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+
           <div class="nav-actions">
             <button v-if="route.path !== '/'" type="button" class="icon-button" :aria-label="t('Theme.Toggle')" :title="t('Theme.Toggle')" :aria-pressed="theme === 'dark'" @click="toggle">
               <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

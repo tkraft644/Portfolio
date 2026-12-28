@@ -8,6 +8,7 @@ export const state = reactive({
   view: null as MonthView | null,
   error: '',
   conflicts: 0,
+  sheet: false,
 });
 
 export interface DayPayload {

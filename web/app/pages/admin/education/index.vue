@@ -13,8 +13,8 @@ const route = useRoute();
 const { show, clear } = useFlash();
 const { failure, run } = useForm();
 const items = ref<Item[] | null>(null);
+const sorted = computed(() => [...(items.value ?? [])].sort((a, b) => b.from.localeCompare(a.from)));
 const url = '/api/admin/content/education';
-const day = (value: string | null) => value?.slice(0, 10) ?? '—';
 
 const load = () =>
   run(async () => {
@@ -22,7 +22,7 @@ const load = () =>
   });
 
 async function remove(item: Item) {
-  if (!confirm('Usunąć tę pozycję?')) {
+  if (!confirm(`Usunąć pozycję „${item.schoolPl}”?`)) {
     return;
   }
 
@@ -37,41 +37,39 @@ onMounted(load);
 </script>
 
 <template>
-  <AdminPage title="Edukacja" hint="Zarządzanie sekcją „Wykształcenie” na stronie „O mnie”." :failure="failure">
+  <AdminPage title="Edukacja" hint="Sekcja „Wykształcenie” na stronie „O mnie”. Kolejność wynika z dat, najnowsze na górze." :failure="failure">
     <template #actions>
-      <NuxtLink class="btn btn-outline-dark btn-sm" to="/admin">Powrót</NuxtLink>
-      <NuxtLink class="btn btn-secondary btn-sm" to="/admin/education/new">Dodaj</NuxtLink>
+      <NuxtLink class="btn btn-tint" to="/admin/education/new">
+        <AdminIcon name="plus" />
+        Dodaj uczelnię
+      </NuxtLink>
     </template>
 
-    <div class="table-responsive mt-4">
-      <table class="table table-sm align-middle mb-0">
-        <thead>
-          <tr>
-            <th scope="col">PL</th>
-            <th scope="col">EN</th>
-            <th scope="col">Od</th>
-            <th scope="col">Do</th>
-            <th scope="col" class="text-end">Akcje</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="items && !items.length">
-            <td colspan="5" class="text-muted py-4">Brak pozycji edukacji.</td>
-          </tr>
-          <tr v-for="item in items ?? []" :key="item.id">
-            <td class="fw-semibold">{{ item.schoolPl }}</td>
-            <td>{{ item.schoolEn }}</td>
-            <td>{{ day(item.from) }}</td>
-            <td>{{ day(item.to) }}</td>
-            <td class="text-end">
-              <div class="d-inline-flex gap-2">
-                <NuxtLink class="btn btn-outline-dark btn-sm" :to="`/admin/education/edit/${item.id}`">Edytuj</NuxtLink>
-                <button type="button" class="btn btn-outline-dark btn-sm" @click="remove(item)">Usuń</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="admin-table">
+      <div class="admin-row admin-row-head admin-row-list">
+        <span>Uczelnia</span>
+        <span class="admin-period">Okres</span>
+        <span></span>
+      </div>
+
+      <div v-if="items && !items.length" class="admin-empty">Brak pozycji edukacji.</div>
+
+      <div v-for="item in sorted" :key="item.id" class="admin-row admin-row-list">
+        <span>
+          <span class="admin-name">{{ item.schoolPl }}</span>
+          <span v-if="!item.to" class="admin-badge">trwa</span>
+          <span class="admin-sub">{{ item.schoolEn }}</span>
+        </span>
+        <span class="admin-period">{{ period(item.from, item.to) }}</span>
+        <span class="admin-actions">
+          <NuxtLink class="row-action" :to="`/admin/education/edit/${item.id}`" :aria-label="`Edytuj ${item.schoolPl}`" title="Edytuj">
+            <AdminIcon name="edit" />
+          </NuxtLink>
+          <button type="button" class="row-action danger" :aria-label="`Usuń ${item.schoolPl}`" title="Usuń" @click="remove(item)">
+            <AdminIcon name="trash" />
+          </button>
+        </span>
+      </div>
     </div>
   </AdminPage>
 </template>

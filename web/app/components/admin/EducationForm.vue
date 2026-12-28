@@ -26,13 +26,9 @@ async function save() {
 </script>
 
 <template>
-  <AdminPage :title="id ? 'Edytuj edukację' : 'Dodaj edukację'" hint="Uzupełnij pola w PL i EN oraz zakres dat." :failure="failure">
-    <template #actions>
-      <NuxtLink class="btn btn-outline-dark btn-sm" to="/admin/education">Powrót</NuxtLink>
-    </template>
-
-    <form class="mt-4" novalidate @submit.prevent="save">
-      <div class="row g-3">
+  <AdminPage :title="id ? 'Edytuj edukację' : 'Dodaj edukację'" :crumb="id ? 'Edycja' : 'Nowa pozycja'" hint="Nazwa po polsku i angielsku oraz zakres dat. Pusta data końcowa oznacza, że nauka trwa." :failure="failure">
+    <form novalidate @submit.prevent="save">
+      <div class="admin-card row g-3">
         <div class="col-md-6">
           <label class="form-label" for="school-pl">Uczelnia (PL)</label>
           <input id="school-pl" v-model="model.schoolPl" class="form-control" maxlength="300" />
@@ -54,8 +50,8 @@ async function save() {
           <span class="text-danger">{{ errorFor('to') }}</span>
         </div>
       </div>
-      <div class="mt-4 d-flex gap-2">
-        <button type="submit" class="btn btn-secondary" :disabled="busy || !loaded">Zapisz</button>
+      <div class="admin-footer">
+        <button type="submit" class="btn btn-primary" :disabled="busy || !loaded">Zapisz</button>
         <NuxtLink class="btn btn-outline-dark" to="/admin/education">Anuluj</NuxtLink>
       </div>
     </form>

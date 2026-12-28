@@ -3,27 +3,40 @@ const props = defineProps<{ id?: string }>();
 
 const { show } = useFlash();
 const { failure, busy, errorFor, run } = useForm();
-const model = reactive({ company: '', position: '', from: new Date().toLocaleDateString('sv-SE'), to: '', responsibilities: '' });
+const model = reactive({ company: '', position: '', from: new Date().toLocaleDateString('sv-SE'), to: '' });
+const columns = [
+  { key: 'pl', label: 'Po polsku', multiline: true },
+  { key: 'en', label: 'Po angielsku', multiline: true },
+];
+const keys = columns.map((column) => column.key);
+const responsibilities = ref<Row[]>([]);
+const problem = ref('');
+const editor = ref<{ add: () => void }>();
 const loaded = ref(!props.id);
 const url = '/api/admin/content/experience';
 
 onMounted(async () => {
   if (props.id) {
     loaded.value = await run(async () => {
-      const item = await apiGet<typeof model & { to: string | null }>(`${url}/${props.id}`);
+      const item = await apiGet<typeof model & { to: string | null; responsibilities: string }>(`${url}/${props.id}`);
       Object.assign(model, {
         company: item.company,
         position: item.position,
         from: item.from.slice(0, 10),
         to: item.to?.slice(0, 10) ?? '',
-        responsibilities: item.responsibilities,
       });
+      responsibilities.value = parseRows(item.responsibilities, keys);
     });
   }
 });
 
 async function save() {
-  const body = { ...model, from: model.from || null, to: model.to || null };
+  problem.value = rowsProblem(responsibilities.value, columns, ['pl']);
+  if (problem.value) {
+    return;
+  }
+
+  const body = { ...model, from: model.from || null, to: model.to || null, responsibilities: serializeRows(responsibilities.value, keys) };
   if (await run(() => apiSend(props.id ? 'PUT' : 'POST', props.id ? `${url}/${props.id}` : url, body))) {
     show('Zapisano zmiany.', '/admin/experience');
     await navigateTo('/admin/experience');
@@ -32,13 +45,9 @@ async function save() {
 </script>
 
 <template>
-  <AdminPage :title="id ? 'Edytuj doświadczenie' : 'Dodaj doświadczenie'" hint="Odpowiedzialności wpisuj w formacie: PL | EN (jedna linia = jedna pozycja)." :failure="failure">
-    <template #actions>
-      <NuxtLink class="btn btn-outline-dark btn-sm" to="/admin/experience">Powrót</NuxtLink>
-    </template>
-
-    <form class="mt-4" novalidate @submit.prevent="save">
-      <div class="row g-3">
+  <AdminPage :title="id ? 'Edytuj doświadczenie' : 'Dodaj doświadczenie'" :crumb="id ? 'Edycja' : 'Nowa pozycja'" hint="Pusta data końcowa oznacza obecną pracę." :failure="failure || problem">
+    <form novalidate @submit.prevent="save">
+      <div class="admin-card row g-3">
         <div class="col-md-6">
           <label class="form-label" for="company">Firma</label>
           <input id="company" v-model="model.company" class="form-control" maxlength="200" />
@@ -59,14 +68,20 @@ async function save() {
           <input id="to" v-model="model.to" class="form-control" type="date" />
           <span class="text-danger">{{ errorFor('to') }}</span>
         </div>
-        <div class="col-12">
-          <label class="form-label" for="responsibilities">Odpowiedzialności</label>
-          <textarea id="responsibilities" v-model="model.responsibilities" class="form-control" rows="10" spellcheck="false"></textarea>
-          <span class="text-danger">{{ errorFor('responsibilities') }}</span>
-        </div>
       </div>
-      <div class="mt-4 d-flex gap-2">
-        <button type="submit" class="btn btn-secondary" :disabled="busy || !loaded">Zapisz</button>
+
+      <header class="admin-head mt-4 mb-3">
+        <h3>Odpowiedzialności</h3>
+        <button type="button" class="btn btn-tint" :disabled="!loaded" @click="editor?.add()">
+          <AdminIcon name="plus" />
+          Dodaj punkt
+        </button>
+      </header>
+      <AdminRowsEditor ref="editor" v-model="responsibilities" :columns="columns" />
+      <span class="text-danger">{{ errorFor('responsibilities') }}</span>
+
+      <div class="admin-footer">
+        <button type="submit" class="btn btn-primary" :disabled="busy || !loaded">Zapisz</button>
         <NuxtLink class="btn btn-outline-dark" to="/admin/experience">Anuluj</NuxtLink>
       </div>
     </form>

@@ -18,13 +18,23 @@ const model = reactive({
   aboutBioTemplateEn: '',
 });
 
-const fields = [
-  ['name', 'Imię i nazwisko', 'text'],
-  ['role', 'Rola', 'text'],
-  ['experienceStartDate', 'Start doświadczenia', 'date'],
-  ['heroBackgroundUrl', 'Hero background URL', 'text'],
-  ['contactEmail', 'E-mail', 'email'],
-  ['contactPhone', 'Telefon', 'text'],
+const groups = [
+  {
+    title: 'Dane',
+    fields: [
+      ['name', 'Imię i nazwisko', 'text'],
+      ['role', 'Rola', 'text'],
+      ['experienceStartDate', 'Start doświadczenia', 'date'],
+      ['heroBackgroundUrl', 'Hero background URL', 'text'],
+    ],
+  },
+  {
+    title: 'Kontakt',
+    fields: [
+      ['contactEmail', 'E-mail', 'email'],
+      ['contactPhone', 'Telefon', 'text'],
+    ],
+  },
 ] as const;
 
 const bios = [
@@ -52,27 +62,32 @@ onMounted(load);
 </script>
 
 <template>
-  <AdminPage title="Profil" hint="Edycja głównych danych w bazie." :failure="failure">
-    <template #actions>
-      <NuxtLink class="btn btn-outline-dark btn-sm" to="/admin">Powrót</NuxtLink>
-    </template>
+  <AdminPage title="Profil" hint="Dane widoczne na stronie głównej, w „O mnie” i w kontakcie." :failure="failure">
+    <form novalidate @submit.prevent="save">
+      <section v-for="group in groups" :key="group.title" class="admin-card mb-3">
+        <h3>{{ group.title }}</h3>
+        <div class="row g-3">
+          <div v-for="[field, label, type] in group.fields" :key="field" class="col-md-6">
+            <label class="form-label" :for="field">{{ label }}</label>
+            <input :id="field" v-model="model[field]" class="form-control" :type="type" />
+            <span class="text-danger">{{ errorFor(field) }}</span>
+          </div>
+        </div>
+      </section>
 
-    <form class="mt-4" novalidate @submit.prevent="save">
-      <div class="row g-3">
-        <div v-for="[field, label, type] in fields" :key="field" class="col-md-6">
-          <label class="form-label" :for="field">{{ label }}</label>
-          <input :id="field" v-model="model[field]" class="form-control" :type="type" />
-          <span class="text-danger">{{ errorFor(field) }}</span>
+      <section class="admin-card">
+        <h3>Bio</h3>
+        <div class="row g-3">
+          <div v-for="[field, label] in bios" :key="field" class="col-12">
+            <label class="form-label" :for="field">{{ label }}</label>
+            <textarea :id="field" v-model="model[field]" class="form-control" rows="4" maxlength="4000"></textarea>
+            <span class="text-danger">{{ errorFor(field) }}</span>
+          </div>
         </div>
-        <div v-for="[field, label] in bios" :key="field" class="col-12">
-          <label class="form-label" :for="field">{{ label }}</label>
-          <textarea :id="field" v-model="model[field]" class="form-control" rows="4" maxlength="4000"></textarea>
-          <span class="text-danger">{{ errorFor(field) }}</span>
-        </div>
-      </div>
-      <div class="mt-4 d-flex gap-2">
-        <button type="submit" class="btn btn-secondary" :disabled="busy || !loaded">Zapisz</button>
-        <NuxtLink class="btn btn-outline-dark" to="/admin">Anuluj</NuxtLink>
+      </section>
+
+      <div class="admin-footer">
+        <button type="submit" class="btn btn-primary" :disabled="busy || !loaded">Zapisz</button>
       </div>
     </form>
   </AdminPage>

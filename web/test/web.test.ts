@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { cultureCookieValue, resolveLang } from '../app/utils/lang';
 import { messages } from '../app/utils/messages';
 import { localPath } from '../app/utils/paths';
+import { period } from '../app/utils/period';
+import { parseRows, rowsProblem, serializeRows } from '../app/utils/rows';
 import { groupTechnologies } from '../app/utils/technologies';
 import { addNonce, contentSecurityPolicy, isProxied, legacyTarget } from '../server/utils/http';
 
@@ -33,6 +35,35 @@ describe('groupTechnologies', () => {
       { key: 'tools', items: ['Docker', 'xUnit'] },
     ]);
     expect(groupTechnologies(['SQL Server'])).toEqual([{ key: 'backend', items: ['SQL Server'] }]);
+  });
+});
+
+describe('admin rows', () => {
+  const columns = [
+    { key: 'name', label: 'Nazwa' },
+    { key: 'url', label: 'Adres' },
+  ];
+
+  it('reads and writes the line format of the API', () => {
+    const rows = parseRows('GitHub | https://github.com/a?x=1|2\n\n Solo ', ['name', 'url']);
+    expect(rows).toEqual([
+      { name: 'GitHub', url: 'https://github.com/a?x=1|2' },
+      { name: 'Solo', url: '' },
+    ]);
+    expect(serializeRows([...rows, { name: ' ', url: '' }], ['name', 'url'])).toBe('GitHub | https://github.com/a?x=1|2\nSolo | ');
+    expect(serializeRows(parseRows('C# | F#', ['name']), ['name'])).toBe('C# | F#');
+    expect(serializeRows([{ pl: 'pierwsza\ndruga', en: 'x' }], ['pl', 'en'])).toBe('pierwsza druga | x');
+  });
+
+  it('names the first row that the API would drop or split wrongly', () => {
+    expect(rowsProblem([{ name: '', url: '' }], columns, ['name', 'url'])).toBe('');
+    expect(rowsProblem([{ name: 'GitHub', url: '' }], columns, ['name', 'url'])).toBe('Pozycja 1: uzupełnij pole „Adres”.');
+    expect(rowsProblem([{ name: 'a|b', url: 'x' }], columns, ['name'])).toBe('Pozycja 1: pole „Nazwa” nie może zawierać znaku |.');
+  });
+
+  it('formats the period', () => {
+    expect(period('2024-02-01T00:00:00', null)).toBe('lut 2024 – obecnie');
+    expect(period('2022-11-01', '2023-09-30')).toBe('lis 2022 – wrz 2023');
   });
 });
 

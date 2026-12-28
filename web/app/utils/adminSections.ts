@@ -1,0 +1,9 @@
+export const adminSections = [
+  { to: '/admin/hours', label: 'Godziny pracy', icon: 'clock' },
+  { to: '/admin/profile', label: 'Profil', icon: 'user' },
+  { to: '/admin/technologies', label: 'Technologie', icon: 'code' },
+  { to: '/admin/hobbies', label: 'Zainteresowania', icon: 'heart' },
+  { to: '/admin/education', label: 'Edukacja', icon: 'school' },
+  { to: '/admin/experience', label: 'Doświadczenie', icon: 'work' },
+  { to: '/admin/social-links', label: 'Linki', icon: 'link' },
+] as const;

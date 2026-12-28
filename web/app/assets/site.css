@@ -116,6 +116,9 @@ body {
   --bs-body-bg: var(--main-bg);
   --bs-heading-color: var(--title);
   --bs-secondary-color: var(--muted);
+  --bs-secondary-bg: var(--badge-bg);
+  --bs-tertiary-bg: var(--badge-bg);
+  --bs-emphasis-color: var(--title);
   --bs-border-color: var(--panel-border);
   display: flex;
   flex-direction: column;
@@ -447,8 +450,10 @@ body.is-hero .vs-logo-full-dark {
   --bs-btn-active-bg: var(--accent-hover);
   --bs-btn-active-border-color: var(--accent-hover);
   --bs-btn-active-color: #ffffff;
-  --bs-btn-disabled-bg: var(--accent);
-  --bs-btn-disabled-border-color: var(--accent);
+  --bs-btn-disabled-bg: var(--badge-bg);
+  --bs-btn-disabled-border-color: var(--outline-border);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-disabled-opacity: 1;
 }
 
 .btn-outline-dark {
@@ -460,6 +465,10 @@ body.is-hero .vs-logo-full-dark {
   --bs-btn-active-bg: var(--outline-hover-bg);
   --bs-btn-active-border-color: var(--outline-border);
   --bs-btn-active-color: var(--outline-hover-text);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--outline-border);
+  --bs-btn-disabled-opacity: 1;
 }
 
 .badge.bg-secondary {
@@ -482,6 +491,23 @@ body.is-hero .vs-logo-full-dark {
   background-color: var(--input-bg);
   color: var(--input-text);
   box-shadow: 0 0 0 0.2rem rgba(47, 116, 224, 0.25);
+}
+
+:root[data-theme='dark'] .form-select,
+body.is-hero .form-select {
+  --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23d5dde9' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23d5dde9' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  }
+}
+
+.alert-info {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
 }
 
 .alert-success {

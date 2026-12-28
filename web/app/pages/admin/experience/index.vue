@@ -14,8 +14,8 @@ const route = useRoute();
 const { show, clear } = useFlash();
 const { failure, run } = useForm();
 const items = ref<Item[] | null>(null);
+const sorted = computed(() => [...(items.value ?? [])].sort((a, b) => b.from.localeCompare(a.from)));
 const url = '/api/admin/content/experience';
-const day = (value: string | null) => value?.slice(0, 10) ?? '—';
 
 const load = () =>
   run(async () => {
@@ -23,7 +23,7 @@ const load = () =>
   });
 
 async function remove(item: Item) {
-  if (!confirm('Usunąć tę pozycję?')) {
+  if (!confirm(`Usunąć pozycję „${item.company}”?`)) {
     return;
   }
 
@@ -38,43 +38,39 @@ onMounted(load);
 </script>
 
 <template>
-  <AdminPage title="Doświadczenie" hint="Zarządzanie sekcją „Doświadczenie” na stronie „O mnie”." :failure="failure">
+  <AdminPage title="Doświadczenie" hint="Sekcja „Doświadczenie” na stronie „O mnie”. Kolejność wynika z dat, najnowsze na górze." :failure="failure">
     <template #actions>
-      <NuxtLink class="btn btn-outline-dark btn-sm" to="/admin">Powrót</NuxtLink>
-      <NuxtLink class="btn btn-secondary btn-sm" to="/admin/experience/new">Dodaj</NuxtLink>
+      <NuxtLink class="btn btn-tint" to="/admin/experience/new">
+        <AdminIcon name="plus" />
+        Dodaj doświadczenie
+      </NuxtLink>
     </template>
 
-    <div class="table-responsive mt-4">
-      <table class="table table-sm align-middle mb-0">
-        <thead>
-          <tr>
-            <th scope="col">Firma</th>
-            <th scope="col">Stanowisko</th>
-            <th scope="col">Od</th>
-            <th scope="col">Do</th>
-            <th scope="col">Odp.</th>
-            <th scope="col" class="text-end">Akcje</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="items && !items.length">
-            <td colspan="6" class="text-muted py-4">Brak pozycji doświadczenia.</td>
-          </tr>
-          <tr v-for="item in items ?? []" :key="item.id">
-            <td class="fw-semibold">{{ item.company }}</td>
-            <td>{{ item.position }}</td>
-            <td>{{ day(item.from) }}</td>
-            <td>{{ day(item.to) }}</td>
-            <td><span class="badge bg-secondary">{{ item.responsibilitiesCount }}</span></td>
-            <td class="text-end">
-              <div class="d-inline-flex gap-2">
-                <NuxtLink class="btn btn-outline-dark btn-sm" :to="`/admin/experience/edit/${item.id}`">Edytuj</NuxtLink>
-                <button type="button" class="btn btn-outline-dark btn-sm" @click="remove(item)">Usuń</button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="admin-table">
+      <div class="admin-row admin-row-head admin-row-list">
+        <span>Stanowisko</span>
+        <span class="admin-period">Okres</span>
+        <span></span>
+      </div>
+
+      <div v-if="items && !items.length" class="admin-empty">Brak pozycji doświadczenia.</div>
+
+      <div v-for="item in sorted" :key="item.id" class="admin-row admin-row-list">
+        <span>
+          <span class="admin-name">{{ item.position }}</span>
+          <span v-if="!item.to" class="admin-badge">obecna praca</span>
+          <span class="admin-sub">{{ item.company }} · punktów: {{ item.responsibilitiesCount }}</span>
+        </span>
+        <span class="admin-period">{{ period(item.from, item.to) }}</span>
+        <span class="admin-actions">
+          <NuxtLink class="row-action" :to="`/admin/experience/edit/${item.id}`" :aria-label="`Edytuj ${item.company}`" title="Edytuj">
+            <AdminIcon name="edit" />
+          </NuxtLink>
+          <button type="button" class="row-action danger" :aria-label="`Usuń ${item.company}`" title="Usuń" @click="remove(item)">
+            <AdminIcon name="trash" />
+          </button>
+        </span>
+      </div>
     </div>
   </AdminPage>
 </template>

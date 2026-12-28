@@ -1,0 +1,16 @@
+{
+  "id": "/admin/hours",
+  "name": "Godziny pracy",
+  "short_name": "Godziny",
+  "lang": "pl",
+  "start_url": "/admin/hours",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#f5f7fa",
+  "icons": [
+    { "src": "/icons/hours-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/hours-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/hours-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
