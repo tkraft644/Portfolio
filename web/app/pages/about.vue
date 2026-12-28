@@ -20,8 +20,11 @@ useSeoMeta({ description: () => about.value?.bio, ogDescription: () => about.val
 <template>
   <div class="page-bg">
     <div v-if="about" class="container py-5 container-max-900">
-      <h1 class="page-title">{{ t('About.Heading') }}</h1>
-      <p class="page-lead">{{ about.bio }}</p>
+      <div class="about-intro">
+        <h1 class="page-title">{{ t('About.Heading') }}</h1>
+        <img class="about-photo" src="/img/tomasz-kraft.jpg" width="720" height="1080" alt="Tomasz Kraft" />
+        <p class="page-lead">{{ about.bio }}</p>
+      </div>
 
       <h2 class="section-title">{{ t('About.Experience') }}</h2>
       <ol class="timeline">
