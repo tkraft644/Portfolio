@@ -6,5 +6,6 @@ export const adminSections = [
   { to: '/admin/hobbies', label: 'Zainteresowania', icon: 'heart' },
   { to: '/admin/education', label: 'Edukacja', icon: 'school' },
   { to: '/admin/experience', label: 'Doświadczenie', icon: 'work' },
+  { to: '/admin/projects', label: 'Projekty', icon: 'folder' },
   { to: '/admin/social-links', label: 'Linki', icon: 'link' },
 ] as const;
