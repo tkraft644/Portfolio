@@ -606,7 +606,7 @@ body.is-hero .form-select {
   margin-bottom: 3.5rem;
 }
 
-.cv-dialog {
+.site-dialog {
   width: min(22rem, calc(100vw - 2rem));
   padding: 0;
   border: 1px solid var(--panel-border);
@@ -617,23 +617,23 @@ body.is-hero .form-select {
   text-align: center;
 }
 
-.cv-dialog::backdrop {
+.site-dialog::backdrop {
   background: rgba(6, 10, 16, 0.6);
 }
 
-.cv-dialog-body {
+.site-dialog-body {
   display: grid;
   gap: 0.75rem;
   padding: 1.5rem;
 }
 
-.cv-dialog-body h2 {
+.site-dialog-body h2 {
   margin: 0 0 0.25rem;
   color: var(--title);
   font-size: 1.15rem;
 }
 
-.cv-dialog-body .btn-link {
+.site-dialog-body .btn-link {
   color: var(--muted);
 }
 
@@ -750,83 +750,144 @@ body.is-hero .form-select {
   font-size: 0.875rem;
 }
 
-.dino-canvas-container {
-  position: relative;
-  max-width: 900px;
-  margin: 0 auto;
+.game-muted {
+  color: var(--muted);
 }
 
-.dino-canvas {
+.game-hud {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.game-hud strong {
+  color: var(--title);
+  font-size: 1.25rem;
+}
+
+.game-stage {
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.game-canvas {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 900 / 240;
+  aspect-ratio: 900 / 280;
   border: 1px solid var(--panel-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: var(--main-bg);
-  cursor: pointer;
 }
 
-.dino-overlay {
+.game-overlay {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  border-radius: 10px;
-  background: rgba(8, 13, 22, 0.6);
-  color: #ffffff;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--main-bg) 55%, transparent);
+  color: var(--title);
   text-align: center;
-  cursor: pointer;
-  backdrop-filter: blur(2px);
 }
 
-.dino-overlay .h5 {
-  color: #ffffff;
+.game-overlay-title {
+  font-size: 1.5rem;
 }
 
-.dino-overlay .text-muted {
-  color: rgba(255, 255, 255, 0.75) !important;
+.game-hint {
+  color: var(--text);
+  font-size: 0.875rem;
 }
 
-.dino-leaderboard {
+.game-hint-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .game-hint-touch {
+    display: inline;
+  }
+
+  .game-hint-keys {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .game-panel {
+    padding: 1rem;
+  }
+
+  .game-canvas {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.game-board {
   border: 1px solid var(--panel-border);
-  border-radius: 10px;
-  padding: 0.9rem 0.9rem 0.5rem;
-  background-color: var(--panel-bg);
+  border-radius: 12px;
+  padding: 0.9rem;
 }
 
-.dino-leaderboard-table tr:last-child td {
-  border-bottom: 0;
-}
-
-.dino-leaderboard-table thead th {
+.game-board-note {
+  margin: 0;
+  padding: 0.75rem 0;
   color: var(--muted);
+  text-align: center;
+}
+
+.game-ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-ranking li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem;
+  border-top: 1px solid var(--panel-border);
+}
+
+.game-ranking li.own {
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.game-rank {
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.game-player {
+  overflow-wrap: anywhere;
+  color: var(--title);
   font-weight: 600;
 }
 
-.dino-record-modal-content {
-  border-color: var(--panel-border);
-  background-color: var(--panel-bg);
-  color: var(--text);
+.game-player small {
+  display: block;
+  font-weight: 400;
 }
 
-.dino-record-modal-content .modal-header,
-.dino-record-modal-content .modal-footer {
-  border-color: var(--panel-border);
-}
-
-:root[data-theme='dark'] .btn-close,
-body.is-hero .btn-close {
-  filter: invert(1) grayscale(1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .btn-close {
-    filter: invert(1) grayscale(1);
-  }
+.game-points {
+  color: var(--title);
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .container-max-700 {

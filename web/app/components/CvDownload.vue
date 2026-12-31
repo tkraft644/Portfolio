@@ -16,8 +16,8 @@ const close = () => dialog.value?.close();
     <slot />
   </a>
 
-  <dialog ref="dialog" class="cv-dialog" :aria-labelledby="titleId" @click.self="close">
-    <div class="cv-dialog-body">
+  <dialog ref="dialog" class="site-dialog" :aria-labelledby="titleId" @click.self="close">
+    <div class="site-dialog-body">
       <h2 :id="titleId">{{ t('Cv.Choose') }}</h2>
       <a
         v-for="version in versions"
