@@ -117,8 +117,8 @@ npm test
 npm run typecheck
 ```
 
-## CV e-mail sending
-CV sending is controlled by `EmailSettings.Enabled` (default: `false`).
+## E-mail sending
+The contact form and sending the CV to a visitor are both controlled by `EmailSettings.Enabled` (default: `false`). Without SMTP the contact buttons open the visitor's mail app.
 
 For local secrets use user-secrets or environment variables; when enabled, Host/User/Password must be provided.
 

@@ -33,12 +33,19 @@ useSeoMeta({
 <template>
   <div class="hero">
     <div v-if="summary" class="container container-max-1000">
-      <h1 class="hero-name">{{ summary.name }}</h1>
-      <p class="hero-role">{{ roleLine }}</p>
+      <div class="hero-intro">
+        <div class="hero-text">
+          <h1 class="hero-name">{{ summary.name }}</h1>
+          <p class="hero-role">{{ roleLine }}</p>
+          <p class="hero-lead">{{ t('Home.Lead') }}</p>
 
-      <div class="hero-actions">
-        <NuxtLink to="/projects" class="btn btn-primary btn-lg">{{ t('Home.Projects') }}</NuxtLink>
-        <CvDownload class="btn btn-outline-dark btn-lg">{{ t('Home.DownloadCv') }}</CvDownload>
+          <div class="hero-actions">
+            <NuxtLink to="/projects" class="btn btn-primary btn-lg">{{ t('Home.Projects') }}</NuxtLink>
+            <CvDownload class="btn btn-outline-dark btn-lg">{{ t('Home.DownloadCv') }}</CvDownload>
+            <NuxtLink to="/contact" class="btn btn-outline-dark btn-lg">{{ t('Home.Contact') }}</NuxtLink>
+          </div>
+        </div>
+        <img class="hero-photo" src="/img/tomasz-kraft.jpg" width="720" height="1080" :alt="summary.name" />
       </div>
 
       <p class="hero-caption">{{ t('Home.DailyTech') }}</p>

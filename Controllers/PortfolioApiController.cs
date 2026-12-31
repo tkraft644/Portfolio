@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -14,16 +15,19 @@ public class PortfolioApiController : ControllerBase
 {
     private readonly IPortfolioContentService _contentService;
     private readonly ICvEmailSender _cvEmailSender;
+    private readonly IContactEmailSender _contactEmailSender;
 
     private readonly ILogger<PortfolioApiController> _logger;
 
     public PortfolioApiController(
         IPortfolioContentService contentService,
         ICvEmailSender cvEmailSender,
+        IContactEmailSender contactEmailSender,
         ILogger<PortfolioApiController> logger)
     {
         _contentService = contentService;
         _cvEmailSender = cvEmailSender;
+        _contactEmailSender = contactEmailSender;
         _logger = logger;
     }
 
@@ -41,7 +45,8 @@ public class PortfolioApiController : ControllerBase
         Ok(new
         {
             info = _contentService.GetContactInfo(),
-            cvEmailEnabled = _cvEmailSender.IsEnabled
+            cvEmailEnabled = _cvEmailSender.IsEnabled,
+            contactFormEnabled = _contactEmailSender.IsEnabled
         });
 
     [HttpPost("contact/cv")]
@@ -61,6 +66,40 @@ public class PortfolioApiController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Błąd podczas wysyłania CV");
+            return Problem(statusCode: StatusCodes.Status502BadGateway);
+        }
+
+        return NoContent();
+    }
+
+    [HttpPost("contact/message")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("contact")]
+    public async Task<IActionResult> SendMessage(ContactMessageModel request, CancellationToken cancellationToken)
+    {
+        if (!_contactEmailSender.IsEnabled)
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict);
+        }
+
+        if (!string.IsNullOrEmpty(request.Website))
+        {
+            return NoContent();
+        }
+
+        if (!MailAddress.TryCreate(request.Email, out var address) || address.Address != request.Email)
+        {
+            ModelState.AddModelError(nameof(request.Email), "Validation.EmailInvalid");
+            return ValidationProblem(ModelState);
+        }
+
+        try
+        {
+            await _contactEmailSender.SendAsync(request, _contentService.GetContactInfo().Email, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Błąd podczas wysyłania wiadomości z formularza kontaktowego");
             return Problem(statusCode: StatusCodes.Status502BadGateway);
         }
 

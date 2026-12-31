@@ -140,6 +140,7 @@ builder.Services.AddRateLimiter(options =>
 // App services
 builder.Services.AddSingleton<IExperienceCalculator, ExperienceCalculator>();
 builder.Services.AddTransient<ICvEmailSender, SmtpCvEmailSender>();
+builder.Services.AddTransient<IContactEmailSender, SmtpContactEmailSender>();
 
 var portfolioDbConnectionString = builder.Configuration.GetConnectionString("Portfolio");
 if (!string.IsNullOrWhiteSpace(portfolioDbConnectionString))

@@ -5,7 +5,6 @@ const legacy: Record<string, string> = {
   '/home/projects': '/projects',
   '/home/fun': '/fun',
   '/home/contact': '/contact',
-  '/home/privacy': '/privacy',
 };
 
 export function legacyTarget(path: string): string | null {

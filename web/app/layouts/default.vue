@@ -6,6 +6,8 @@ const route = useRoute();
 
 const menuOpen = ref(false);
 const social = useState<SocialLink[]>('social');
+const { contact } = useContactForm();
+const showBubble = computed(() => contact.value.email && !/^\/(admin|fun)/.test(route.path));
 
 const links = [
   { to: '/about', label: 'Nav.About' },
@@ -58,7 +60,7 @@ watch(
           </ul>
 
           <div class="nav-actions">
-            <button v-if="route.path !== '/'" type="button" class="icon-button" :aria-label="t('Theme.Toggle')" :title="t('Theme.Toggle')" :aria-pressed="theme === 'dark'" @click="toggle">
+            <button type="button" class="icon-button" :aria-label="t('Theme.Toggle')" :title="t('Theme.Toggle')" :aria-pressed="theme === 'dark'" @click="toggle">
               <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               </svg>
@@ -89,7 +91,7 @@ watch(
     <slot />
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" :class="{ 'has-bubble': showBubble }">
     <div class="footer-content">
       <span>&copy; 2026 - Tomasz Kraft Solutions</span>
       <ul class="footer-links">
@@ -99,4 +101,12 @@ watch(
       </ul>
     </div>
   </footer>
+
+  <ContactTrigger v-if="showBubble" class="contact-bubble" :aria-label="t('Contact.SendEmail')" :title="t('Contact.SendEmail')">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 7 8.5 6 8.5-6" />
+    </svg>
+  </ContactTrigger>
+  <ContactDialog v-if="contact.formEnabled" />
 </template>

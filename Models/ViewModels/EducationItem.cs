@@ -12,9 +12,14 @@ public class EducationItem
 
     public string GetPeriodText()
     {
-        var from = From.ToString("dd/MM/yyyy");
+        var from = From.ToString("yyyy");
+        if (To?.Year == From.Year)
+        {
+            return from;
+        }
+
         var to = To.HasValue
-            ? To.Value.ToString("dd/MM/yyyy")
+            ? To.Value.ToString("yyyy")
             : (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "present" : "obecnie");
         return $"{from} – {to}";
     }

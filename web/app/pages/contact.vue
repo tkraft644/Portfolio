@@ -14,10 +14,6 @@ const failure = ref<MessageKey | null>(null);
 const sent = ref(false);
 const sending = ref(false);
 
-const mailLink = computed(
-  () => `mailto:${contact.value?.info.email}?subject=${encodeURIComponent(t('Contact.MailSubject'))}`,
-);
-
 function failureFor(status: number): MessageKey {
   const known: Record<number, MessageKey> = {
     400: 'Validation.EmailInvalid',
@@ -60,52 +56,54 @@ useSeoMeta({ description: () => t('Contact.Description'), ogDescription: () => t
 
 <template>
   <div class="page-bg">
-    <div v-if="contact" class="container py-5 container-max-1000">
+    <div v-if="contact" class="container py-5 container-max-700">
       <h1 class="page-title">{{ t('Contact.Heading') }}</h1>
 
-      <div class="row g-4">
-        <div class="col-lg-6">
-          <div class="vs-panel h-100">
+      <div class="vs-panel">
+        <div class="contact-grid">
+          <div>
             <p class="contact-label">{{ t('Contact.EmailIntro') }}</p>
             <p class="contact-value">{{ contact.info.email }}</p>
-            <a class="btn btn-primary btn-sm" :href="mailLink">{{ t('Contact.SendEmail') }}</a>
+            <ContactTrigger class="btn btn-primary btn-sm">{{ t('Contact.SendEmail') }}</ContactTrigger>
+          </div>
 
-            <p class="contact-label mt-4">{{ t('Contact.PhoneIntro') }}</p>
-            <p class="contact-value">{{ contact.info.phone }}</p>
+          <div>
+            <p class="contact-label">{{ t('Contact.PhoneIntro') }}</p>
+            <p class="contact-value mb-0">{{ contact.info.phone }}</p>
+          </div>
 
-            <p class="contact-label mt-4">{{ t('Contact.SocialIntro') }}</p>
+          <div>
+            <p class="contact-label mb-2">{{ t('Contact.SocialIntro') }}</p>
             <div class="d-flex flex-wrap gap-2">
               <a v-for="link in contact.info.socialLinks" :key="link.url" class="btn btn-outline-dark btn-sm" :href="link.url" target="_blank" rel="noopener noreferrer">{{ link.name }}</a>
             </div>
           </div>
-        </div>
 
-        <div class="col-lg-6">
-          <div class="vs-panel h-100">
-            <h2 class="h5 mb-3">{{ t('Contact.DownloadCvHeading') }}</h2>
-            <CvDownload class="btn btn-primary">{{ t('Contact.DownloadCvButton') }}</CvDownload>
-
-            <template v-if="contact.cvEmailEnabled">
-              <hr class="my-4" />
-
-              <h2 class="h5 mb-3">{{ t('Contact.EmailCvHeading') }}</h2>
-
-              <div v-if="sent" class="alert alert-success" role="status">{{ t('Contact.CvSentSuccess') }}</div>
-              <div v-if="failure" class="alert alert-danger" role="alert">
-                <div>{{ t('Contact.ValidationError') }}</div>
-                <div>{{ t(failure) }}</div>
-              </div>
-
-              <form novalidate @submit.prevent="send">
-                <div class="mb-3">
-                  <label for="cv-email" class="form-label">{{ t('Contact.EmailLabel') }}</label>
-                  <input id="cv-email" v-model="email" class="form-control" type="email" autocomplete="email" />
-                </div>
-                <button type="submit" class="btn btn-outline-dark" :disabled="sending">{{ t('Contact.EmailCvButton') }}</button>
-              </form>
-            </template>
+          <div>
+            <p class="contact-label mb-2">{{ t('Contact.DownloadCvHeading') }}</p>
+            <CvDownload class="btn btn-outline-dark btn-sm">{{ t('Contact.DownloadCvButton') }}</CvDownload>
           </div>
         </div>
+
+        <template v-if="contact.cvEmailEnabled">
+          <hr class="my-4" />
+
+          <h2 class="h5 mb-3">{{ t('Contact.EmailCvHeading') }}</h2>
+
+          <div v-if="sent" class="alert alert-success" role="status">{{ t('Contact.CvSentSuccess') }}</div>
+          <div v-if="failure" class="alert alert-danger" role="alert">
+            <div>{{ t('Contact.ValidationError') }}</div>
+            <div>{{ t(failure) }}</div>
+          </div>
+
+          <form novalidate @submit.prevent="send">
+            <div class="mb-3">
+              <label for="cv-email" class="form-label">{{ t('Contact.EmailLabel') }}</label>
+              <input id="cv-email" v-model="email" class="form-control" type="email" autocomplete="email" />
+            </div>
+            <button type="submit" class="btn btn-outline-dark" :disabled="sending">{{ t('Contact.EmailCvButton') }}</button>
+          </form>
+        </template>
       </div>
     </div>
   </div>

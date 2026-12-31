@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { contactProblem } from '../app/utils/contact';
 import { cvVersions } from '../app/utils/cv';
 import { cultureCookieValue, resolveLang } from '../app/utils/lang';
 import { messages } from '../app/utils/messages';
+import { morphFrom, solidColor } from '../app/utils/morph';
 import { localPath } from '../app/utils/paths';
 import { applyNorm, copyMonth, incomeAmount, monthSavings, parseAmount, savingsBalances, totals } from '../app/payments/calculator';
 import type { PaymentItem, PaymentMonth } from '../app/payments/types';
@@ -20,6 +22,34 @@ describe('resolveLang', () => {
     ['c=fr|uic=fr', undefined, 'pl'],
   ])('cookie %s, header %s', (cookie, header, expected) => {
     expect(resolveLang(cookie, header)).toBe(expected);
+  });
+});
+
+describe('contactProblem', () => {
+  it('points at the first field that needs fixing', () => {
+    const filled = { name: 'Jan', email: 'jan@example.com', message: 'Dzień dobry, mam pytanie.' };
+    expect(contactProblem(filled)).toBeNull();
+    expect(contactProblem({ ...filled, name: ' J ' })).toBe('name');
+    expect(contactProblem({ ...filled, email: 'jan@' })).toBe('email');
+    expect(contactProblem({ ...filled, message: 'krótko' })).toBe('message');
+  });
+});
+
+describe('morphFrom', () => {
+  it('starts exactly on the button and keeps its corners round despite the stretch', () => {
+    const bubble = { left: 900, top: 700, width: 50, height: 50 };
+    const panel = { left: 300, top: 100, width: 500, height: 400 };
+    expect(morphFrom(bubble, panel, '50%')).toEqual({
+      transform: 'translate(600px, 600px) scale(0.1, 0.125)',
+      borderRadius: '250px / 200px',
+    });
+  });
+});
+
+describe('solidColor', () => {
+  it('replaces the see-through background of an outline button', () => {
+    const colors = ['rgba(0, 0, 0, 0)', 'transparent', 'rgb(19, 102, 214)', 'rgba(19, 102, 214, 0.5)'];
+    expect(colors.map((color) => solidColor(color, '#000'))).toEqual(['#000', '#000', 'rgb(19, 102, 214)', 'rgba(19, 102, 214, 0.5)']);
   });
 });
 
