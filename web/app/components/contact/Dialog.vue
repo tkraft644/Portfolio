@@ -4,6 +4,7 @@ import type { MessageKey } from '~/utils/messages';
 
 const { t, lang } = useLang();
 const { open, origin } = useContactForm();
+const { $track } = useNuxtApp();
 
 const dialog = ref<HTMLDialogElement>();
 const body = ref<HTMLElement>();
@@ -48,6 +49,7 @@ async function send() {
       website: website.value,
     });
     sent.value = true;
+    $track('message');
     values.message = '';
   } catch (error) {
     failure.value = error instanceof ApiError && error.status === 429 ? 'Contact.TooMany' : 'ContactForm.SendError';

@@ -363,3 +363,135 @@
     display: none;
   }
 }
+
+.stats-tiles {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  margin-bottom: 1rem;
+}
+
+.stats-tile {
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+}
+
+.stats-tile dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.stats-tile dd {
+  margin: 0;
+  color: var(--title);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.stats-peak,
+.stats-axis {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.stats-bars {
+  display: flex;
+  gap: 2px;
+  height: 8rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.stats-bar {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.stats-bar:hover {
+  background-color: var(--badge-bg);
+}
+
+.stats-bar span {
+  width: 100%;
+  max-width: 2rem;
+  margin: 0 auto;
+  border-radius: 4px 4px 0 0;
+  background-color: var(--accent);
+}
+
+.stats-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+}
+
+.stats-table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-table th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--panel-border);
+  overflow-wrap: anywhere;
+}
+
+.stats-table th:not(:first-child),
+.stats-table td:not(:first-child) {
+  width: 7rem;
+  text-align: right;
+}
+
+.stats-columns {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.stats-visits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-visits > li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.stats-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-steps li {
+  border-radius: 8px;
+  padding: 0.15rem 0.6rem;
+  background-color: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 0.85rem;
+}
+
+.stats-steps li.done {
+  background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--title);
+  font-weight: 600;
+}
+
+.stats-steps small {
+  color: var(--muted);
+}

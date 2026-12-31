@@ -123,6 +123,19 @@ builder.Services.AddRateLimiter(options =>
         });
     });
 
+    options.AddPolicy("visits", context =>
+    {
+        var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+        return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 120,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        });
+    });
+
     options.AddPolicy("fun-leaderboard-submit", context =>
     {
         var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";

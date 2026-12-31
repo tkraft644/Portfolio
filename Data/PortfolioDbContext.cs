@@ -24,6 +24,7 @@ public class PortfolioDbContext : DbContext
     public DbSet<HoursBackup> HoursBackups => Set<HoursBackup>();
     public DbSet<PaymentsDocument> PaymentsDocuments => Set<PaymentsDocument>();
     public DbSet<PaymentsBackup> PaymentsBackups => Set<PaymentsBackup>();
+    public DbSet<VisitEvent> VisitEvents => Set<VisitEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +32,7 @@ public class PortfolioDbContext : DbContext
         modelBuilder.ApplyConfiguration(new HoursBackupConfiguration());
         modelBuilder.ApplyConfiguration(new PaymentsDocumentConfiguration());
         modelBuilder.ApplyConfiguration(new PaymentsBackupConfiguration());
+        modelBuilder.ApplyConfiguration(new VisitEventConfiguration());
 
         var profile = modelBuilder.Entity<PortfolioProfileEntity>();
         profile.ToTable("PortfolioProfiles");

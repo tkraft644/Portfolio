@@ -10,6 +10,13 @@ const body = ref<HTMLElement>();
 let trigger: HTMLElement | null = null;
 const { closing, show, close, closed } = useMorphDialog(dialog, body, () => trigger);
 
+const { $track } = useNuxtApp();
+
+function picked() {
+  $track('cv');
+  void close();
+}
+
 function open(event: MouseEvent) {
   trigger = event.currentTarget as HTMLElement;
   void show();
@@ -32,7 +39,7 @@ function open(event: MouseEvent) {
         :href="version.href"
         :download="version.fileName"
         :lang="version.lang"
-        @click="close"
+        @click="picked"
       >{{ version.label }}</a>
       <button type="button" class="btn btn-link" @click="close">{{ t('Cv.Cancel') }}</button>
     </div>
