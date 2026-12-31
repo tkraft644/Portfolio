@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cvVersions } from '../app/utils/cv';
 import { cultureCookieValue, resolveLang } from '../app/utils/lang';
 import { messages } from '../app/utils/messages';
 import { localPath } from '../app/utils/paths';
@@ -19,6 +20,13 @@ describe('resolveLang', () => {
     ['c=fr|uic=fr', undefined, 'pl'],
   ])('cookie %s, header %s', (cookie, header, expected) => {
     expect(resolveLang(cookie, header)).toBe(expected);
+  });
+});
+
+describe('cvVersions', () => {
+  it('puts the version in the page language first and keeps both', () => {
+    expect(cvVersions('pl').map((version) => version.fileName)).toEqual(['Tomasz_Kraft_CV_PL.pdf', 'Tomasz_Kraft_CV_EN.pdf']);
+    expect(cvVersions('en').map((version) => version.fileName)).toEqual(['Tomasz_Kraft_CV_EN.pdf', 'Tomasz_Kraft_CV_PL.pdf']);
   });
 });
 

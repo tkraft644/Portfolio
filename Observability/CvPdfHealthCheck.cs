@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Portfolio.Services;
 
 namespace Portfolio.Observability;
 
@@ -15,10 +16,11 @@ public sealed class CvPdfHealthCheck : IHealthCheck
         HealthCheckContext context,
         CancellationToken cancellationToken = default)
     {
-        var cvPath = Path.Combine(_env.WebRootPath, "files", "TomaszKraftCV.pdf");
+        var allPresent = File.Exists(CvFiles.PathFor(_env.WebRootPath, english: true))
+            && File.Exists(CvFiles.PathFor(_env.WebRootPath, english: false));
 
         return Task.FromResult(
-            File.Exists(cvPath)
+            allPresent
                 ? HealthCheckResult.Healthy()
                 : HealthCheckResult.Degraded("CV PDF is missing."));
     }

@@ -38,7 +38,7 @@ useSeoMeta({
 
       <div class="hero-actions">
         <NuxtLink to="/projects" class="btn btn-primary btn-lg">{{ t('Home.Projects') }}</NuxtLink>
-        <a href="/files/TomaszKraftCV.pdf" class="btn btn-outline-dark btn-lg" download="TomaszKraftCV.pdf">{{ t('Home.DownloadCv') }}</a>
+        <CvDownload class="btn btn-outline-dark btn-lg">{{ t('Home.DownloadCv') }}</CvDownload>
       </div>
 
       <p class="hero-caption">{{ t('Home.DailyTech') }}</p>

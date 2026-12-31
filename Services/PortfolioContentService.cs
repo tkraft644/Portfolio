@@ -110,7 +110,7 @@ public class PortfolioContentService : IPortfolioContentService
                 {
                     Position = ".NET Developer",
                     Company = "Vectio sp. z o.o.",
-                    From = new DateTime(2024, 2, 1),
+                    From = new DateTime(2024, 1, 1),
                     To = null,
                     Responsibilities = isEnglish
                         ? new List<string>

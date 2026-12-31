@@ -33,13 +33,32 @@ public class CvPdfHealthCheckTests
         Assert.Equal(HealthStatus.Degraded, result.Status);
     }
 
+    [Theory]
+    [InlineData("TomaszKraftCV.pdf")]
+    [InlineData("TomaszKraftCV_PL.pdf")]
+    public async Task OneVersionOnly_ReturnsDegraded(string fileName)
+    {
+        var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var filesDir = Path.Combine(root, "files");
+        Directory.CreateDirectory(filesDir);
+        await File.WriteAllTextAsync(Path.Combine(filesDir, fileName), "dummy");
+
+        var env = new FakeWebHostEnvironment { WebRootPath = root };
+        var check = new CvPdfHealthCheck(env);
+
+        var result = await check.CheckHealthAsync(new HealthCheckContext());
+
+        Assert.Equal(HealthStatus.Degraded, result.Status);
+    }
+
     [Fact]
-    public async Task ExistingFile_ReturnsHealthy()
+    public async Task ExistingFiles_ReturnsHealthy()
     {
         var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         var filesDir = Path.Combine(root, "files");
         Directory.CreateDirectory(filesDir);
         await File.WriteAllTextAsync(Path.Combine(filesDir, "TomaszKraftCV.pdf"), "dummy");
+        await File.WriteAllTextAsync(Path.Combine(filesDir, "TomaszKraftCV_PL.pdf"), "dummy");
 
         var env = new FakeWebHostEnvironment { WebRootPath = root };
         var check = new CvPdfHealthCheck(env);

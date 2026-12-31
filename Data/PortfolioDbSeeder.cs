@@ -114,7 +114,7 @@ public sealed class PortfolioDbSeeder
             SortOrder = 20,
             Position = ".NET Developer",
             Company = "Vectio sp. z o.o.",
-            From = new DateTime(2024, 2, 1),
+            From = new DateTime(2024, 1, 1),
             To = null
         };
         expVectio.Responsibilities.AddRange(new[]

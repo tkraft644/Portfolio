@@ -68,13 +68,13 @@ public class SmtpCvEmailSender : ICvEmailSender
 
         message.To.Add(recipientEmail);
 
-        var cvPath = Path.Combine(_env.WebRootPath, "files", "TomaszKraftCV.pdf");
+        var cvPath = CvFiles.PathFor(_env.WebRootPath, isEnglish);
         if (!File.Exists(cvPath))
         {
             throw new FileNotFoundException("CV file not found.", cvPath);
         }
 
-        message.Attachments.Add(new Attachment(cvPath));
+        message.Attachments.Add(new Attachment(cvPath) { Name = isEnglish ? "Tomasz_Kraft_CV_EN.pdf" : "Tomasz_Kraft_CV_PL.pdf" });
 
         cancellationToken.ThrowIfCancellationRequested();
 

@@ -83,7 +83,7 @@ useSeoMeta({ description: () => t('Contact.Description'), ogDescription: () => t
         <div class="col-lg-6">
           <div class="vs-panel h-100">
             <h2 class="h5 mb-3">{{ t('Contact.DownloadCvHeading') }}</h2>
-            <a class="btn btn-primary" href="/files/TomaszKraftCV.pdf" download="TomaszKraftCV.pdf">{{ t('Contact.DownloadCvButton') }}</a>
+            <CvDownload class="btn btn-primary">{{ t('Contact.DownloadCvButton') }}</CvDownload>
 
             <template v-if="contact.cvEmailEnabled">
               <hr class="my-4" />
